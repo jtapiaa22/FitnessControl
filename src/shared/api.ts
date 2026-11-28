@@ -1,4 +1,4 @@
-import type { Alumno, AlumnoConResumen, AlumnoNuevo, CampoReporte, Configuracion, Control, ControlNuevo, ReporteGuardado } from './tipos'
+import type { Alumno, AlumnoConResumen, AlumnoNuevo, CampoReporte, Configuracion, Control, ControlNuevo, ReporteGuardado, Turno } from './tipos'
 
 /** Estado de las actualizaciones automáticas (ver src/main/actualizaciones.ts). */
 export type EstadoActualizacion =
@@ -18,6 +18,18 @@ export interface FitnessApi {
     crear(datos: AlumnoNuevo): Promise<Alumno>
     actualizar(id: string, cambios: Partial<Omit<Alumno, 'id' | 'creadoEn' | 'actualizadoEn'>>): Promise<Alumno>
     eliminar(id: string): Promise<void>
+  }
+  turnos: {
+    /** En orden del día ("7 am" antes que "16 hs"). */
+    listar(): Promise<Turno[]>
+    crear(nombre: string): Promise<Turno>
+    renombrar(id: string, nombre: string): Promise<Turno>
+    /** Los Alumnos no se borran: solo dejan de estar en ese turno. */
+    eliminar(id: string): Promise<void>
+    /** Deja en el Turno exactamente a estos Alumnos. */
+    definirAlumnos(turnoId: string, alumnoIds: string[]): Promise<void>
+    /** Deja al Alumno exactamente en estos Turnos. */
+    definirDelAlumno(alumnoId: string, turnoIds: string[]): Promise<void>
   }
   controles: {
     listarPorAlumno(alumnoId: string): Promise<Control[]>
@@ -82,6 +94,12 @@ export const CANALES = {
   alumnosCrear: 'alumnos:crear',
   alumnosActualizar: 'alumnos:actualizar',
   alumnosEliminar: 'alumnos:eliminar',
+  turnosListar: 'turnos:listar',
+  turnosCrear: 'turnos:crear',
+  turnosRenombrar: 'turnos:renombrar',
+  turnosEliminar: 'turnos:eliminar',
+  turnosDefinirAlumnos: 'turnos:definirAlumnos',
+  turnosDefinirDelAlumno: 'turnos:definirDelAlumno',
   controlesListar: 'controles:listarPorAlumno',
   controlesCrear: 'controles:crear',
   controlesActualizar: 'controles:actualizar',

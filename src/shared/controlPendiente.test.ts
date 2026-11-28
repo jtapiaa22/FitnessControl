@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estadoDeControl } from './controlPendiente'
+import { diasParaProximoControl, estadoDeControl } from './controlPendiente'
 
 describe('estadoDeControl', () => {
   it('el Control queda pendiente el día que se cumple la Frecuencia de control', () => {
@@ -25,5 +25,26 @@ describe('estadoDeControl', () => {
   it('un Alumno sin Controles está pendiente de su primer Control', () => {
     const estado = estadoDeControl({ ultimoControl: null, frecuenciaDias: 7, hoy: '2026-11-25' })
     expect(estado).toEqual({ pendiente: true, proximaFecha: null, diasDeAtraso: 0 })
+  })
+})
+
+describe('diasParaProximoControl', () => {
+  const dias = (ultimoControl: string | null, hoy: string) =>
+    diasParaProximoControl(estadoDeControl({ ultimoControl, frecuenciaDias: 7, hoy }), hoy)
+
+  it('avisa desde 5 días antes hasta el día anterior', () => {
+    // Próximo Control: 2026-11-25
+    expect(dias('2026-11-18', '2026-11-19')).toBeNull() // faltan 6
+    expect(dias('2026-11-18', '2026-11-20')).toBe(5)
+    expect(dias('2026-11-18', '2026-11-24')).toBe(1)
+  })
+
+  it('el día del Control o con atraso ya no es "próximo" (es pendiente)', () => {
+    expect(dias('2026-11-18', '2026-11-25')).toBeNull()
+    expect(dias('2026-11-18', '2026-11-27')).toBeNull()
+  })
+
+  it('sin Controles no hay fecha para avisar', () => {
+    expect(dias(null, '2026-11-25')).toBeNull()
   })
 })

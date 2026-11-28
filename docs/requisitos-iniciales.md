@@ -74,6 +74,8 @@ Los términos están definidos en `GLOSSARY.md`.
 
 **Pantalla de inicio**
 - Lista de Controles pendientes, según la Frecuencia de control de cada Alumno.
+- Pendientes en dos cuadros: a quién le toca control (hoy o atrasado) y quién tiene control en los próximos 5 días.
+- Turnos: la instructora escribe sus horarios ("7 am", "16 hs") y tilda qué alumnos vienen a cada uno (un alumno puede estar en varios). La lista de alumnos se puede ver por turno.
 
 **Comparación y Reporte**
 - Por defecto compara el último Control con el anterior. Se pueden elegir dos Controles cualesquiera.

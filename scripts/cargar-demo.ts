@@ -5,15 +5,28 @@
 // (También borra los de versiones anteriores, marcados con "[Demo]" al principio.)
 // Cerrá la app antes de correrlo.
 import { mkdirSync } from 'node:fs'
+import { registerHooks } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Database from 'better-sqlite3'
-import { migrar } from '../src/main/db/esquema.ts'
-import { crearRepositorio } from '../src/main/db/repositorio.ts'
+
+// El código de la app importa con el alias "@shared/…" (lo resuelve electron-vite al compilar).
+// Acá corre directo con Node, así que se le enseña el alias antes de importar el repositorio.
+registerHooks({
+  resolve(especificador, contexto, siguiente) {
+    if (especificador.startsWith('@shared/')) {
+      return siguiente(new URL(`../src/shared/${especificador.slice('@shared/'.length)}.ts`, import.meta.url).href, contexto)
+    }
+    return siguiente(especificador, contexto)
+  }
+})
+const { migrar } = await import('../src/main/db/esquema.ts')
+const { crearRepositorio } = await import('../src/main/db/repositorio.ts')
 
 const MARCA = '(alumno de ejemplo)'
 // Los datos de ejemplo van a la carpeta de desarrollo (la que usa npm run dev), nunca a la de la app instalada.
-const carpeta = fileURLToPath(new URL('../.datos-dev/', import.meta.url))
+// FITNESS_DATOS la cambia, igual que en la app (solo para pruebas automáticas).
+const carpeta = process.env.FITNESS_DATOS ?? fileURLToPath(new URL('../.datos-dev/', import.meta.url))
 mkdirSync(carpeta, { recursive: true })
 const ruta = join(carpeta, 'fitness-control.db')
 const db = new Database(ruta)
@@ -154,6 +167,20 @@ cargados.push(
     { osea: 2.2, metabolismo: 1180, archivado: true }
   )
 )
+
+// 6. Turnos de ejemplo (se crean solo si no existen; los turnos propios no se tocan).
+const turnoDe = (nombre: string) => repo.turnos.listar().find((t) => t.nombre === nombre) ?? repo.turnos.crear(nombre)
+const idDe = (nombre: string) => repo.alumnos.listar({ incluirArchivados: true }).find((a) => a.nombre === nombre && a.notas?.endsWith(MARCA))?.id
+const enTurnos: [string, string[]][] = [
+  ['Sofía Martínez', ['7 am']],
+  ['Valentina Ríos', ['7 am', '18 hs']],
+  ['Martín Gómez', ['8:30']],
+  ['Lucas Fernández', ['18 hs']]
+]
+for (const [alumno, nombres] of enTurnos) {
+  const id = idDe(alumno)
+  if (id) repo.turnos.definirDelAlumno(id, nombres.map((n) => turnoDe(n).id))
+}
 
 console.log(`Cargados ${cargados.length} alumnos de ejemplo en ${ruta}:`)
 for (const n of cargados) console.log(`  - ${n}`)

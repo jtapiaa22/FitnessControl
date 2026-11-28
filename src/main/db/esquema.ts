@@ -76,6 +76,24 @@ const MIGRACIONES: string[] = [
     actualizado_en     TEXT NOT NULL,
     UNIQUE (alumno_id, control_base_id, control_actual_id)
   );
+  `,
+  `
+  -- Turnos: horarios que escribe la Instructora ("7 am", "16 hs"). Un Alumno puede estar en varios.
+  CREATE TABLE turno (
+    id              TEXT PRIMARY KEY,
+    nombre          TEXT NOT NULL,
+    creado_en       TEXT NOT NULL,
+    actualizado_en  TEXT NOT NULL
+  );
+  CREATE UNIQUE INDEX turno_nombre ON turno (nombre COLLATE NOCASE);
+
+  CREATE TABLE alumno_turno (
+    alumno_id  TEXT NOT NULL REFERENCES alumno(id) ON DELETE CASCADE,
+    turno_id   TEXT NOT NULL REFERENCES turno(id) ON DELETE CASCADE,
+    creado_en  TEXT NOT NULL,
+    PRIMARY KEY (alumno_id, turno_id)
+  );
+  CREATE INDEX alumno_turno_turno ON alumno_turno (turno_id);
   `
 ]
 

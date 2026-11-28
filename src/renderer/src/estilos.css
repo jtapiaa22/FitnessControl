@@ -471,3 +471,41 @@ button.enlace {
 button.enlace:hover { text-decoration: underline; background: none; }
 button.enlace:active { transform: none; opacity: 0.7; }
 .guardar-seleccion { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; font-size: 0.875rem; line-height: 1.35; }
+
+/* ---------- Pendientes: dos cuadros (les toca / próximos días) ---------- */
+.cuadros-pendientes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr)); gap: 1.5rem 2rem; align-items: start; }
+.cuadro-pendientes h2 { margin: 0 0 0.875rem; display: flex; align-items: center; gap: 0.5rem; }
+.cuadro-pendientes .vacio { margin: 0; padding: 1.25rem 1.5rem; background: var(--superficie); border-radius: var(--radio); box-shadow: var(--sombra); }
+.contador { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 0.5rem; border-radius: 999px; background: #ececf0; color: #5b5b60; font-size: 0.875rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+/* ---------- Turnos ---------- */
+.etiqueta.turno { background: #e8eefc; color: #2f4fa3; }
+.turnos-alumno { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; margin-left: 0.5rem; vertical-align: middle; }
+.turnos-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.875rem; }
+.turnos-titulo { font-size: 0.875rem; font-weight: 600; color: var(--tenue); margin-right: 0.25rem; }
+button.chip-turno {
+  min-height: 2.25rem; padding: 0.375rem 0.875rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 600;
+  background: var(--superficie); color: var(--texto); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+button.chip-turno:hover { background: #f2f2f5; }
+button.chip-turno.elegido { background: var(--acento); color: #fff; box-shadow: none; }
+button.chip-turno.elegido .chip-cuenta { background: rgba(255, 255, 255, 0.22); color: #fff; }
+button.chip-turno.sin-turno:not(.elegido) { color: var(--tenue); }
+button.chip-turno.nuevo { background: none; color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento-suave); }
+button.chip-turno.nuevo:hover { background: var(--acento-suave); }
+.chip-cuenta { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding: 0 0.375rem; border-radius: 999px; background: #ececf0; color: #5b5b60; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.turno-escribir { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.turno-escribir input { width: 11rem; min-height: 2.25rem; padding: 0.375rem 0.75rem; }
+.turno-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 0.625rem; margin-bottom: 1rem; }
+button.peligro-texto { color: var(--peligro); }
+.turno-tildando {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem; margin-bottom: 1rem; border-radius: var(--radio-chico);
+  background: var(--acento-suave); animation: aparecer 180ms ease-out;
+}
+.tabla .columna-tilde { width: 3rem; padding-right: 0; }
+.tabla tr.tildada td { background: rgba(26, 158, 107, 0.06); }
+@media (prefers-reduced-motion: reduce) { .turno-tildando { animation: none; } }
+.opciones-turno { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; min-height: 2.75rem; align-items: center; }
+.ayuda-turnos { font-size: 0.9375rem; min-height: 2.75rem; display: flex; align-items: center; }
+.dato .turnos-alumno { margin-left: 0; }

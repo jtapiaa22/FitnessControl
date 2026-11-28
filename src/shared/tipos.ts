@@ -44,6 +44,8 @@ export interface Alumno {
   objetivo: Objetivo
   frecuenciaDias: number
   archivado: boolean
+  /** Turnos a los que viene (puede ser más de uno). */
+  turnoIds: string[]
   /** Última selección de campos usada en un Reporte de este Alumno (historial; el Reporte arranca con la selección guardada, Configuracion.seleccionReporte). */
   camposReporte: CampoReporte[] | null
   creadoEn: string
@@ -57,7 +59,15 @@ export interface AlumnoConResumen extends Alumno {
   cantidadControles: number
 }
 
-export type AlumnoNuevo = Omit<Alumno, 'id' | 'creadoEn' | 'actualizadoEn' | 'archivado' | 'camposReporte'>
+export type AlumnoNuevo = Omit<Alumno, 'id' | 'creadoEn' | 'actualizadoEn' | 'archivado' | 'camposReporte' | 'turnoIds'>
+
+/** Horario en que la Instructora da clase ("7 am", "16 hs"). Lo escribe ella; un Alumno puede estar en varios. */
+export interface Turno {
+  id: string
+  nombre: string
+  creadoEn: string
+  actualizadoEn: string
+}
 
 /**
  * Un Control. Todos los valores son opcionales salvo la fecha.

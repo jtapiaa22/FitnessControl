@@ -9,6 +9,14 @@ const api: FitnessApi = {
     actualizar: (id, cambios) => ipcRenderer.invoke(CANALES.alumnosActualizar, id, cambios),
     eliminar: (id) => ipcRenderer.invoke(CANALES.alumnosEliminar, id)
   },
+  turnos: {
+    listar: () => ipcRenderer.invoke(CANALES.turnosListar),
+    crear: (nombre) => ipcRenderer.invoke(CANALES.turnosCrear, nombre),
+    renombrar: (id, nombre) => ipcRenderer.invoke(CANALES.turnosRenombrar, id, nombre),
+    eliminar: (id) => ipcRenderer.invoke(CANALES.turnosEliminar, id),
+    definirAlumnos: (turnoId, alumnoIds) => ipcRenderer.invoke(CANALES.turnosDefinirAlumnos, turnoId, alumnoIds),
+    definirDelAlumno: (alumnoId, turnoIds) => ipcRenderer.invoke(CANALES.turnosDefinirDelAlumno, alumnoId, turnoIds)
+  },
   controles: {
     listarPorAlumno: (alumnoId) => ipcRenderer.invoke(CANALES.controlesListar, alumnoId),
     crear: (datos) => ipcRenderer.invoke(CANALES.controlesCrear, datos),

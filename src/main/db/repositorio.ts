@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import type Database from 'better-sqlite3'
 import { CAMPOS_REPORTE } from '@shared/tipos'
-import type { Alumno, AlumnoConResumen, AlumnoNuevo, Configuracion, ReporteGuardado, CampoReporte, Control, ControlNuevo } from '@shared/tipos'
+import { ordenarTurnos, validarNombreTurno } from '@shared/turnos'
+import type { Alumno, AlumnoConResumen, AlumnoNuevo, Configuracion, ReporteGuardado, CampoReporte, Control, ControlNuevo, Turno } from '@shared/tipos'
 
 type Fila = Record<string, unknown>
 
@@ -22,6 +23,7 @@ function filaAAlumno(f: Fila): Alumno {
   return {
     ...(o as unknown as Alumno),
     archivado: o.archivado === 1,
+    turnoIds: o.turnoIds ? String(o.turnoIds).split(',') : [],
     camposReporte: o.camposReporte ? (JSON.parse(o.camposReporte as string) as CampoReporte[]) : null
   }
 }
@@ -63,6 +65,9 @@ function leerCampos(json: string | null): CampoReporte[] {
   }
 }
 
+/** Columna turno_ids: los Turnos del Alumno, separados por coma (para filaAAlumno). */
+const SQL_TURNOS_DEL_ALUMNO = `(SELECT group_concat(t.turno_id) FROM alumno_turno t WHERE t.alumno_id = a.id) AS turno_ids`
+
 const SQL_REPORTE = `
   SELECT r.*, cb.fecha AS fecha_base, ca.fecha AS fecha_actual
   FROM reporte r
@@ -76,7 +81,7 @@ function filaAReporte(f: Fila): ReporteGuardado {
 
 export function crearRepositorio(db: Database.Database) {
   const obtenerAlumno = (id: string): Alumno | null => {
-    const f = db.prepare('SELECT * FROM alumno WHERE id = ?').get(id) as Fila | undefined
+    const f = db.prepare(`SELECT a.*, ${SQL_TURNOS_DEL_ALUMNO} FROM alumno a WHERE a.id = ?`).get(id) as Fila | undefined
     return f ? filaAAlumno(f) : null
   }
   const obtenerControl = (id: string): Control | null => {
@@ -88,7 +93,7 @@ export function crearRepositorio(db: Database.Database) {
     alumnos: {
       listar({ incluirArchivados = false }: { incluirArchivados?: boolean } = {}): AlumnoConResumen[] {
         const sql = `
-          SELECT a.*,
+          SELECT a.*, ${SQL_TURNOS_DEL_ALUMNO},
                  (SELECT MAX(c.fecha) FROM control c WHERE c.alumno_id = a.id) AS ultimo_control,
                  (SELECT COUNT(*) FROM control c WHERE c.alumno_id = a.id) AS cantidad_controles
           FROM alumno a
@@ -100,11 +105,13 @@ export function crearRepositorio(db: Database.Database) {
       crear(datos: AlumnoNuevo): Alumno {
         const id = randomUUID()
         const t = ahora()
-        insertar(db, 'alumno', aParametros({ ...datos, id, archivado: false, creadoEn: t, actualizadoEn: t }))
+        const { turnoIds: _t, ...sinTurnos } = datos as AlumnoNuevo & { turnoIds?: string[] }
+        insertar(db, 'alumno', aParametros({ ...sinTurnos, id, archivado: false, creadoEn: t, actualizadoEn: t }))
         return obtenerAlumno(id)!
       },
       actualizar(id: string, cambios: Partial<Alumno>): Alumno {
-        const { id: _i, creadoEn: _c, ...resto } = cambios
+        // Los Turnos se cambian con turnos.definirDelAlumno / definirAlumnos, no acá.
+        const { id: _i, creadoEn: _c, turnoIds: _t, ...resto } = cambios
         actualizarFila(db, 'alumno', id, aParametros({ ...resto, actualizadoEn: ahora() }))
         const a = obtenerAlumno(id)
         if (!a) throw new Error(`No existe el alumno ${id}`)
@@ -113,6 +120,50 @@ export function crearRepositorio(db: Database.Database) {
       /** Borrado definitivo, con todos sus Controles. La UI pide doble confirmación. */
       eliminar(id: string): void {
         db.prepare('DELETE FROM alumno WHERE id = ?').run(id)
+      }
+    },
+    turnos: {
+      listar(): Turno[] {
+        const filas = db.prepare('SELECT * FROM turno').all() as Fila[]
+        return ordenarTurnos(filas.map((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [aCamel(k), v])) as unknown as Turno))
+      },
+      crear(nombre: string): Turno {
+        const v = validarNombreTurno(nombre, this.listar())
+        if (!v.ok) throw new Error(v.error)
+        const id = randomUUID()
+        const t = ahora()
+        db.prepare('INSERT INTO turno (id, nombre, creado_en, actualizado_en) VALUES (?, ?, ?, ?)').run(id, v.nombre, t, t)
+        return this.listar().find((x) => x.id === id)!
+      },
+      renombrar(id: string, nombre: string): Turno {
+        const v = validarNombreTurno(nombre, this.listar(), id)
+        if (!v.ok) throw new Error(v.error)
+        db.prepare('UPDATE turno SET nombre = ?, actualizado_en = ? WHERE id = ?').run(v.nombre, ahora(), id)
+        const turno = this.listar().find((x) => x.id === id)
+        if (!turno) throw new Error('Ese turno ya no existe.')
+        return turno
+      },
+      /** Borra el Turno; los Alumnos quedan, solo dejan de estar en ese turno. */
+      eliminar(id: string): void {
+        db.prepare('DELETE FROM turno WHERE id = ?').run(id)
+      },
+      /** Deja en el Turno exactamente a estos Alumnos (los tildes de la lista). */
+      definirAlumnos(turnoId: string, alumnoIds: string[]): void {
+        const t = ahora()
+        db.transaction(() => {
+          db.prepare('DELETE FROM alumno_turno WHERE turno_id = ?').run(turnoId)
+          const insertarUno = db.prepare('INSERT INTO alumno_turno (alumno_id, turno_id, creado_en) VALUES (?, ?, ?)')
+          for (const alumnoId of new Set(alumnoIds)) insertarUno.run(alumnoId, turnoId, t)
+        })()
+      },
+      /** Deja al Alumno exactamente en estos Turnos (los tildes de su formulario). */
+      definirDelAlumno(alumnoId: string, turnoIds: string[]): void {
+        const t = ahora()
+        db.transaction(() => {
+          db.prepare('DELETE FROM alumno_turno WHERE alumno_id = ?').run(alumnoId)
+          const insertarUno = db.prepare('INSERT INTO alumno_turno (alumno_id, turno_id, creado_en) VALUES (?, ?, ?)')
+          for (const turnoId of new Set(turnoIds)) insertarUno.run(alumnoId, turnoId, t)
+        })()
       }
     },
     reportes: {

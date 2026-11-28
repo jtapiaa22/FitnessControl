@@ -4,9 +4,10 @@ import { masaGrasaKg } from '@shared/calculos'
 import { estadoDeControl } from '@shared/controlPendiente'
 import { ETIQUETA_OBJETIVO, ETIQUETA_SEXO } from '@shared/etiquetas'
 import { formatearFecha, formatearNumero, hoyLocal } from '@shared/formato'
-import type { Alumno, Control, ReporteGuardado } from '@shared/tipos'
+import type { Alumno, Control, ReporteGuardado, Turno } from '@shared/tipos'
 import AccionesReporte from '../components/AccionesReporte'
 import EstadoControl from '../components/EstadoControl'
+import TurnosDelAlumno from '../components/TurnosDelAlumno'
 import { useInterfaz } from '../interfaz'
 
 export default function FichaAlumno() {
@@ -15,12 +16,19 @@ export default function FichaAlumno() {
   const [alumno, setAlumno] = useState<Alumno | null>(null)
   const [controles, setControles] = useState<Control[]>([])
   const [reportes, setReportes] = useState<ReporteGuardado[]>([])
+  const [turnos, setTurnos] = useState<Turno[]>([])
   const [error, setError] = useState<string | null>(null)
   const { avisar, confirmar } = useInterfaz()
 
   const cargar = useCallback(async () => {
     try {
-      const [a, c, r] = await Promise.all([window.api.alumnos.obtener(id), window.api.controles.listarPorAlumno(id), window.api.reporte.historial(id)])
+      const [a, c, r, t] = await Promise.all([
+        window.api.alumnos.obtener(id),
+        window.api.controles.listarPorAlumno(id),
+        window.api.reporte.historial(id),
+        window.api.turnos.listar()
+      ])
+      setTurnos(t)
       setReportes(r)
       setAlumno(a)
       setControles(c)
@@ -112,6 +120,12 @@ export default function FichaAlumno() {
         <Dato etiqueta="Altura" valor={alumno.alturaM ? `${formatearNumero(alumno.alturaM, 2)} m` : '—'} />
         <Dato etiqueta="Objetivo" valor={ETIQUETA_OBJETIVO[alumno.objetivo]} />
         <Dato etiqueta="Control cada" valor={`${alumno.frecuenciaDias} días`} />
+        {turnos.length > 0 && (
+          <div className="dato">
+            <span className="dato-etiqueta">Turnos</span>
+            <span>{alumno.turnoIds.length > 0 ? <TurnosDelAlumno turnoIds={alumno.turnoIds} turnos={turnos} /> : '—'}</span>
+          </div>
+        )}
         <div className="dato">
           <span className="dato-etiqueta">Próximo control</span>
           <span>{alumno.archivado ? '—' : <EstadoControl estado={estado} />}</span>

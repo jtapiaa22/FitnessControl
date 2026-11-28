@@ -13,6 +13,19 @@ export interface EstadoDeControl {
   diasDeAtraso: number
 }
 
+/** Con cuántos días de anticipación se avisa en Pendientes que se acerca un Control. */
+export const DIAS_DE_AVISO = 5
+
+/**
+ * Si el próximo Control cae dentro de los próximos DIAS_DE_AVISO días (sin contar hoy),
+ * cuántos días faltan; si no, null. Hoy o atrasado ya es "pendiente", no "próximo".
+ */
+export function diasParaProximoControl(estado: EstadoDeControl, hoy: string): number | null {
+  if (estado.pendiente || estado.proximaFecha === null) return null
+  const faltan = aDia(estado.proximaFecha) - aDia(hoy)
+  return faltan >= 1 && faltan <= DIAS_DE_AVISO ? faltan : null
+}
+
 export function estadoDeControl(datos: {
   ultimoControl: string | null
   frecuenciaDias: number

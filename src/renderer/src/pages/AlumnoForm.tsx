@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { alturaEnMetros, type UnidadAltura } from '@shared/calculos'
 import { ETIQUETA_OBJETIVO, ETIQUETA_SEXO } from '@shared/etiquetas'
 import { formatearNumero, parsearNumero } from '@shared/formato'
-import type { AlumnoNuevo, Objetivo, Sexo } from '@shared/tipos'
+import type { AlumnoNuevo, Objetivo, Sexo, Turno } from '@shared/tipos'
 import { useCambiosSinGuardar, useInterfaz } from '../interfaz'
 
 /** Alta y edición de un Alumno. Ruta: /alumnos/nuevo o /alumnos/:id/editar. */
@@ -19,17 +19,23 @@ export default function AlumnoForm() {
   const [objetivo, setObjetivo] = useState<Objetivo>('mantener')
   const [frecuencia, setFrecuencia] = useState('7')
   const [notas, setNotas] = useState('')
+  const [turnos, setTurnos] = useState<Turno[]>([])
+  const [turnoIds, setTurnoIds] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const { avisar, salir } = useInterfaz()
 
   // Cambios sin guardar: se compara lo escrito con lo que había al abrir el formulario.
   const [cargado, setCargado] = useState(!id)
   const inicial = useRef<string | null>(null)
-  const firma = JSON.stringify([nombre, telefono, fechaNacimiento, sexo, altura, objetivo, frecuencia, notas])
+  const firma = JSON.stringify([nombre, telefono, fechaNacimiento, sexo, altura, objetivo, frecuencia, notas, [...turnoIds].sort()])
   useEffect(() => {
     if (cargado && inicial.current === null) inicial.current = firma
   }, [cargado, firma])
   useCambiosSinGuardar(cargado && inicial.current !== null && firma !== inicial.current)
+
+  useEffect(() => {
+    void window.api.turnos.listar().then(setTurnos)
+  }, [])
 
   useEffect(() => {
     if (!id) return
@@ -44,6 +50,7 @@ export default function AlumnoForm() {
       setObjetivo(a.objetivo)
       setFrecuencia(String(a.frecuenciaDias))
       setNotas(a.notas ?? '')
+      setTurnoIds(a.turnoIds)
     })
   }, [id])
 
@@ -77,6 +84,7 @@ export default function AlumnoForm() {
     }
     try {
       const alumno = id ? await window.api.alumnos.actualizar(id, datos) : await window.api.alumnos.crear(datos)
+      await window.api.turnos.definirDelAlumno(alumno.id, turnoIds)
       inicial.current = firma
       avisar(id ? 'Cambios guardados' : 'Alumno agregado')
       navegar(`/alumnos/${alumno.id}`, { replace: true })
@@ -140,6 +148,25 @@ export default function AlumnoForm() {
               <span className="unidad">días</span>
             </span>
           </label>
+          <div className="campo ancho">
+            <span className="campo-etiqueta">Turnos</span>
+            {turnos.length === 0 ? (
+              <span className="tenue ayuda-turnos">Todavía no creaste turnos. Se crean en Alumnos → "+ Turno" (por ejemplo "7 am").</span>
+            ) : (
+              <span className="opciones-turno">
+                {turnos.map((t) => (
+                  <label key={t.id} className="check">
+                    <input
+                      type="checkbox"
+                      checked={turnoIds.includes(t.id)}
+                      onChange={() => setTurnoIds((p) => (p.includes(t.id) ? p.filter((x) => x !== t.id) : [...p, t.id]))}
+                    />
+                    {t.nombre}
+                  </label>
+                ))}
+              </span>
+            )}
+          </div>
           <label className="campo ancho">
             <span className="campo-etiqueta">Notas (lesiones, objetivos, etc.)</span>
             <textarea rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} />

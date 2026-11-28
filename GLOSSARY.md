@@ -27,6 +27,13 @@ Cada cuántos días se le hace un Control a un Alumno. Es propia de cada Alumno.
 Control que ya tendría que haberse hecho según la Frecuencia de control, contada desde el último Control.
 _Avoid_: Vencido
 
+**Control próximo**:
+Control que toca en los próximos 5 días (sin contar hoy). Pendientes lo muestra aparte, para que la Instructora se vaya organizando.
+
+**Turno**:
+Horario en que la Instructora da clase ("7 am", "16 hs"). Lo escribe ella y elige con tildes qué Alumnos vienen; un Alumno puede estar en varios Turnos. Se muestran en orden del día.
+_Avoid_: Grupo, horario, clase
+
 ## Mediciones
 
 **Control**:
