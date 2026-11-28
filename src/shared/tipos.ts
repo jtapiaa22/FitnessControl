@@ -24,20 +24,12 @@ export const CAMPOS_REPORTE = [
 ] as const
 export type CampoReporte = (typeof CAMPOS_REPORTE)[number]
 
-/** Datos públicos: lo que el Reporte incluye por defecto. */
-export const DATOS_PUBLICOS: readonly CampoReporte[] = [
-  'peso',
-  'grasaPct',
-  'masaGrasa',
-  'musculo',
-  'grasaVisceral',
-  'pecho',
-  'cintura',
-  'cadera',
-  'muslo',
-  'brazoRelajado',
-  'brazoContraido'
-]
+/**
+ * Campos que el Reporte incluye por defecto: todos menos los que la Instructora marcó
+ * como "solo vos" (Datos privados, en Configuración).
+ */
+export const camposPorDefecto = (privados: readonly CampoReporte[]): CampoReporte[] =>
+  CAMPOS_REPORTE.filter((c) => !privados.includes(c))
 
 export interface Alumno {
   id: string
@@ -52,7 +44,7 @@ export interface Alumno {
   objetivo: Objetivo
   frecuenciaDias: number
   archivado: boolean
-  /** Última selección de campos usada en un Reporte; null = usar DATOS_PUBLICOS. */
+  /** Última selección de campos usada en un Reporte de este Alumno (historial; el Reporte arranca con la selección guardada, Configuracion.seleccionReporte). */
   camposReporte: CampoReporte[] | null
   creadoEn: string
   actualizadoEn: string
@@ -134,4 +126,8 @@ export interface Configuracion {
   ultimoBackup: string | null
   /** Último error al hacer la copia, si lo hubo. */
   errorBackup: string | null
+  /** Datos que la Instructora marcó como "solo vos": no se tildan solos en el Reporte. */
+  datosPrivados: CampoReporte[]
+  /** Selección de datos que la Instructora guardó como predeterminada ("Guardar selección" en el Reporte); null = no guardó ninguna. */
+  seleccionReporte: CampoReporte[] | null
 }

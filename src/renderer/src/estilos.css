@@ -54,7 +54,7 @@ a:hover { text-decoration: underline; }
 .barra {
   /* Material estructural: más pesado que los controles, separa la navegación del contenido. */
   background: var(--material-barra);
-  backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   border-right: 1px solid rgba(0, 0, 0, 0.08);
   padding: 1.75rem 0.875rem;
   position: sticky;
@@ -144,6 +144,9 @@ button:hover, .boton:hover { background: var(--acento-hover); text-decoration: n
 /* Respuesta al presionar, no al soltar. */
 button:active:not(:disabled), .boton:active { transform: scale(0.97); }
 button:disabled { opacity: 0.5; cursor: default; }
+/* Foco de teclado con el mismo aro suave que los campos (no el contorno del sistema). */
+button:focus-visible, .boton:focus-visible, a:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--acento-suave), 0 0 0 1.5px var(--acento); }
+.peligro:focus-visible, button.boton-peligro:focus-visible { box-shadow: 0 0 0 4px rgba(215, 0, 21, 0.16), 0 0 0 1.5px var(--peligro); }
 .secundario, .peligro { background: rgba(0, 0, 0, 0.05); color: var(--texto); }
 .secundario:hover, .peligro:hover { background: rgba(0, 0, 0, 0.09); }
 .peligro { color: var(--peligro); }
@@ -155,7 +158,13 @@ button:disabled { opacity: 0.5; cursor: default; }
 .tabla { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--superficie); font-size: 1rem; }
 .tabla th { text-align: left; font-weight: 600; color: var(--tenue); font-size: 0.875rem; letter-spacing: 0.005em; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--separador); }
 .tabla td { padding: 1rem 1.25rem; border-bottom: 1px solid var(--separador); }
+/* Valor y unidad juntos: si no entra, la tabla se desplaza de costado en vez de partir "59,1 kg". */
+.tabla.clicable td { white-space: nowrap; }
+@media (max-width: 900px) { .tabla.clicable th, .tabla.clicable td { padding-left: 0.875rem; padding-right: 0.875rem; } }
 .tabla tr:last-child td { border-bottom: 0; }
+/* Columna por la que está ordenada la lista. */
+.tabla th.ordenada { color: var(--acento); }
+.tabla th.ordenada::after { content: ' ↓'; }
 .tabla.clicable tbody tr { cursor: pointer; transition: background-color 100ms ease-out; }
 .tabla.clicable tbody tr:hover { background: #f9f9fb; }
 .tabla.clicable tbody tr:active { background: #f0f0f3; }
@@ -225,10 +234,10 @@ legend + * { clear: both; }
 
 /* Siluetas interactivas (Comparación): resaltar al pasar el mouse, elegir con un clic. */
 .ayuda-figuras { margin: -0.5rem 0 1rem; }
-.figura-medidas .area { fill: transparent; }
-.figura-medidas.interactiva .area { cursor: pointer; transition: fill 120ms ease-out; }
-.figura-medidas .area.resaltada { fill: rgba(26, 158, 107, 0.16); }
-.figura-medidas .area.elegida { fill: rgba(26, 158, 107, 0.26); stroke: var(--acento); stroke-width: 1.5; }
+.figura-medidas .area { fill: var(--acento); fill-opacity: 0; opacity: 0; }
+.figura-medidas.interactiva .area { cursor: pointer; transition: opacity 120ms ease-out; }
+.figura-medidas .area.resaltada { opacity: 0.16; fill-opacity: 1; }
+.figura-medidas .area.elegida { opacity: 0.26; fill-opacity: 1; }
 .figura-medidas .area-etiqueta { fill: transparent; }
 .figura-medidas.interactiva .zona { cursor: pointer; outline: none; transition: opacity 140ms ease-out; }
 .figura-medidas .zona:focus-visible .area-etiqueta { stroke: var(--acento); stroke-width: 2; }
@@ -263,6 +272,34 @@ legend + * { clear: both; }
 .figura-medidas.imprimir .medida-dif { font-size: 17px; }
 .figura-medidas.imprimir .medida-dif .flecha { font-size: 13px; }
 
+/* ---------- Movimiento (skills apple-design + animation-performance) ----------
+ * Solo transform y opacity. Curva de "sheet" de iOS para entrar, salida corta y simétrica.
+ * Con "reducir movimiento" se reemplaza todo por un fundido. */
+:root { --entrar: cubic-bezier(0.32, 0.72, 0, 1); }
+@keyframes surgir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes materializar { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes subir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fundir { from { opacity: 0; } to { opacity: 1; } }
+.detalle-medida { animation: surgir 240ms var(--entrar); transform-origin: top center; }
+.aviso-actualizacion { animation: surgir 240ms var(--entrar); }
+
+/* Diálogo de confirmación: atenúa el fondo para enfocar. */
+.velo { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1.5rem; background: rgba(20, 24, 22, 0.32); backdrop-filter: blur(4px); animation: fundir 200ms ease-out; }
+.velo.cerrando { opacity: 0; transition: opacity 160ms ease-in; }
+.dialogo { width: min(100%, 27rem); background: var(--superficie); border-radius: 1rem; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.08); padding: 1.5rem 1.5rem 1.25rem; animation: materializar 260ms var(--entrar); }
+.velo.cerrando .dialogo { transform: scale(0.97); transition: transform 160ms ease-in; }
+.dialogo h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+.dialogo-mensaje { margin: 0; color: var(--tenue); line-height: 1.5; }
+.dialogo-acciones { display: flex; justify-content: flex-end; gap: 0.625rem; margin-top: 1.5rem; }
+button.boton-peligro { background: var(--peligro); }
+button.boton-peligro:hover { background: #b30012; }
+
+/* Avisos breves ("Control guardado"). */
+.avisos { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; pointer-events: none; }
+.aviso-flotante { display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 1.125rem; border-radius: 999px; background: rgba(29, 29, 31, 0.92); color: #fff; font-size: 0.9375rem; font-weight: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); animation: subir 280ms var(--entrar); }
+.aviso-flotante.saliendo { opacity: 0; transform: translateY(4px); transition: opacity 160ms ease-in, transform 160ms ease-in; }
+.aviso-flotante-icono { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--acento); font-size: 0.75rem; }
+
 /* ---------- Actualizaciones ---------- */
 .aviso-actualizacion { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: -0.5rem 0 1.5rem; padding: 0.75rem 1rem 0.75rem 1.25rem; background: #e7f1fd; border-radius: var(--radio); color: #0b3d75; }
 .aviso-actualizacion span { flex: 1 1 20rem; }
@@ -293,9 +330,20 @@ button.whatsapp:hover { background: #1ebe5b; }
 /* ---------- Reporte: panel de opciones + hoja A4 de vista previa ---------- */
 .pantalla-reporte { display: grid; grid-template-columns: 21.25rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .panel-reporte { display: flex; flex-direction: column; gap: 1.125rem; position: sticky; top: 2.25rem; }
+/* Pantalla ancha: el panel se desplaza solo, independiente de la vista previa, así la nota y "Guardar PDF" siempre se alcanzan. */
+.panel-reporte {
+  max-height: calc(100vh - 4.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* Lugar para las sombras de las tarjetas y la barra de desplazamiento. */
+  margin: -0.5rem -0.75rem 0 -0.5rem;
+  padding: 0.5rem 0.75rem 1rem 0.5rem;
+}
 .panel-reporte h1 { margin-bottom: 0; }
 .panel-reporte fieldset { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.125rem 1.375rem 1.375rem; }
 .panel-reporte legend { margin-bottom: 0.375rem; font-size: 1.125rem; }
+.panel-reporte .grupos { display: flex; flex-direction: column; gap: 1rem; }
 .nota-config { margin: 0; padding: 0.875rem 1rem; background: var(--aviso-fondo); border-radius: var(--radio-chico); font-size: 0.9375rem; }
 .resultado { display: flex; flex-direction: column; gap: 0.625rem; padding: 0.875rem 1rem; background: #e8f6ef; border-radius: var(--radio-chico); font-weight: 500; }
 .vista-previa { min-width: 0; padding-bottom: 0.5rem; }
@@ -341,7 +389,7 @@ button.whatsapp:hover { background: #1ebe5b; }
   .barra nav a { justify-content: center; padding: 0.75rem; }
   .barra nav a svg { width: 1.5rem; height: 1.5rem; }
   .pantalla-reporte { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .panel-reporte { position: static; }
+  .panel-reporte { position: static; max-height: none; overflow: visible; }
   .panel-reporte .grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 }
 
@@ -367,6 +415,7 @@ button.whatsapp:hover { background: #1ebe5b; }
   .barra nav a.active { background: none; color: var(--acento); }
   .barra nav a.active svg { color: var(--acento); }
   .contenido { padding: 1.5rem var(--margen) 6.5rem; }
+  .avisos { bottom: 5.5rem; }
   h1 { font-size: 1.75rem; }
   h2 { font-size: 1.25rem; margin-top: 2rem; }
   .tarjeta, fieldset { padding: 1.125rem 1.125rem 1.375rem; }
@@ -379,11 +428,14 @@ button.whatsapp:hover { background: #1ebe5b; }
 
 /* ---------- Accesibilidad (preferencias del sistema) ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .detalle-medida, .aviso-actualizacion, .dialogo, .aviso-flotante { animation-name: fundir; }
+  .velo.cerrando .dialogo, .aviso-flotante.saliendo { transform: none; }
   button, .boton, .tabla.clicable tbody tr { transition: none; }
   button:active:not(:disabled), .boton:active { transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .barra { background: #ebebef; backdrop-filter: none; }
+  .velo { backdrop-filter: none; background: rgba(20, 24, 22, 0.45); }
 }
 @media (prefers-contrast: more) {
   :root { --tenue: #48484c; --separador: #b8b8bf; --borde-campo: #86868b; }
@@ -395,7 +447,7 @@ button.whatsapp:hover { background: #1ebe5b; }
 @media print {
   @page { size: A4; }
   html, body, :root { background: #fff; }
-  .barra, .panel-reporte, .aviso-actualizacion { display: none !important; }
+  .barra, .panel-reporte, .aviso-actualizacion, .avisos, .velo { display: none !important; }
   .app { display: block; }
   .contenido { padding: 0; }
   .contenido > * { animation: none; }
@@ -405,3 +457,17 @@ button.whatsapp:hover { background: #1ebe5b; }
   .tabla tr, .grafico, .destacados, .hoja-nota { break-inside: avoid; }
   h2 { break-after: avoid; }
 }
+
+/* Configuración: datos "solo vos" */
+.grupo-privados { margin-top: 0.75rem; }
+.grupo-privados .fila { flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0.35rem 0 0; }
+
+/* Reporte: "Marcar todos" por grupo y "Guardar selección" */
+.leyenda-grupo { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%; }
+button.enlace {
+  background: none; border: 0; padding: 0.125rem 0; min-height: 0; box-shadow: none;
+  color: var(--acento); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+}
+button.enlace:hover { text-decoration: underline; background: none; }
+button.enlace:active { transform: none; opacity: 0.7; }
+.guardar-seleccion { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; font-size: 0.875rem; line-height: 1.35; }

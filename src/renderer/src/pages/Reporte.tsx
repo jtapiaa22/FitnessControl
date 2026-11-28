@@ -2,19 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { masaGrasaKg } from '@shared/calculos'
 import { compararControles, type FilaComparacion } from '@shared/comparacion'
-import { ETIQUETA_CAMPO } from '@shared/etiquetas'
+import { ETIQUETA_CAMPO, GRUPOS_CAMPOS } from '@shared/etiquetas'
 import { formatearFecha, formatearNumero, hoyLocal } from '@shared/formato'
-import { CAMPOS_REPORTE, DATOS_PUBLICOS, type Alumno, type CampoReporte, type Configuracion, type Control, type ReporteGuardado } from '@shared/tipos'
+import { CAMPOS_REPORTE, camposPorDefecto, type Alumno, type CampoReporte, type Configuracion, type Control, type ReporteGuardado } from '@shared/tipos'
 import AccionesReporte from '../components/AccionesReporte'
 import FiguraMedidas from '../components/FiguraMedidas'
 import { mensajeDeError } from '../errores'
+import { useInterfaz } from '../interfaz'
 import GraficoEvolucion, { type Serie } from '../components/GraficoEvolucion'
 import TablaComparacion from '../components/TablaComparacion'
-
-const GRUPOS: { titulo: string; campos: CampoReporte[] }[] = [
-  { titulo: 'Balanza', campos: ['peso', 'imc', 'grasaPct', 'masaGrasa', 'musculo', 'grasaVisceral', 'masaOsea', 'proteinaPct', 'metabolismoBasal'] },
-  { titulo: 'Medidas', campos: ['pecho', 'cintura', 'cadera', 'muslo', 'brazoRelajado', 'brazoContraido'] }
-]
 
 /** Medidas con cinta: si se eligió alguna, el Reporte muestra las siluetas. */
 const MEDIDAS: CampoReporte[] = ['pecho', 'cintura', 'cadera', 'muslo', 'brazoRelajado', 'brazoContraido']
@@ -39,12 +35,13 @@ export default function Reporte() {
   const [alumno, setAlumno] = useState<Alumno | null>(null)
   const [controles, setControles] = useState<Control[] | null>(null)
   const [config, setConfig] = useState<Configuracion | null>(null)
-  const [campos, setCampos] = useState<CampoReporte[]>([...DATOS_PUBLICOS])
+  const [campos, setCampos] = useState<CampoReporte[]>([...CAMPOS_REPORTE])
   const [nota, setNota] = useState('')
   const [estado, setEstado] = useState<{ tipo: 'ok'; reporte: ReporteGuardado; reemplazado: boolean } | { tipo: 'error'; mensaje: string } | null>(null)
   // Reporte ya generado para este mismo par de Controles (se reemplaza al volver a generarlo).
   const [previo, setPrevio] = useState<ReporteGuardado | null>(null)
   const [generando, setGenerando] = useState(false)
+  const { avisar } = useInterfaz()
   // La vista previa se achica para entrar en la ventana; el PDF siempre sale en tamaño real.
   const contenedor = useRef<HTMLDivElement>(null)
   const [escala, setEscala] = useState(1)
@@ -64,7 +61,9 @@ export default function Reporte() {
         setAlumno(a)
         setControles(c)
         setConfig(cfg)
-        if (a?.camposReporte) setCampos(a.camposReporte)
+        // Arranca con la selección que ella guardó como predeterminada;
+        // si no guardó ninguna, todo menos lo que marcó "solo vos".
+        setCampos(cfg.seleccionReporte ?? camposPorDefecto(cfg.datosPrivados))
       }
     )
   }, [id])
@@ -120,12 +119,31 @@ export default function Reporte() {
   const alternar = (campo: CampoReporte) =>
     setCampos((prev) => (prev.includes(campo) ? prev.filter((c) => c !== campo) : CAMPOS_REPORTE.filter((c) => c === campo || prev.includes(c))))
 
+  /** Marca o desmarca todos los datos de un grupo (Balanza / Medidas). */
+  const alternarGrupo = (grupo: readonly CampoReporte[]) =>
+    setCampos((prev) => {
+      const todos = grupo.every((c) => prev.includes(c))
+      return CAMPOS_REPORTE.filter((c) => (grupo.includes(c) ? !todos : prev.includes(c)))
+    })
+
+  const predeterminada = config.seleccionReporte ?? camposPorDefecto(config.datosPrivados)
+  const esLaGuardada = predeterminada.length === campos.length && predeterminada.every((c) => campos.includes(c))
+
+  async function guardarSeleccion() {
+    try {
+      setConfig(await window.api.configuracion.guardar({ seleccionReporte: campos }))
+      avisar('Selección guardada: los próximos reportes arrancan así')
+    } catch (e) {
+      setEstado({ tipo: 'error', mensaje: mensajeDeError(e) })
+    }
+  }
+
   async function guardarPdf() {
     if (!alumno || !actual) return
     setGenerando(true)
     setEstado(null)
     try {
-      // Se guardan la nota (con el Control) y la selección de datos (con el Alumno).
+      // Se guardan la nota (con el Control) y la selección usada (con el Alumno, como historial).
       await window.api.controles.actualizar(actual.id, { notaReporte: nota.trim() || null })
       await window.api.alumnos.actualizar(alumno.id, { camposReporte: campos })
       const resultado = await window.api.reporte.guardarPdf({
@@ -172,18 +190,35 @@ export default function Reporte() {
           </p>
         )}
         <div className="grupos">
-        {GRUPOS.map((g) => (
+        {GRUPOS_CAMPOS.map((g) => (
           <fieldset key={g.titulo}>
-            <legend>{g.titulo}</legend>
+            <legend className="leyenda-grupo">
+              {g.titulo}
+              <button type="button" className="enlace" onClick={() => alternarGrupo(g.campos)}>
+                {g.campos.every((c) => campos.includes(c)) ? 'Desmarcar todos' : 'Marcar todos'}
+              </button>
+            </legend>
             {g.campos.map((c) => (
               <label key={c} className="check">
                 <input type="checkbox" checked={campos.includes(c)} onChange={() => alternar(c)} />
                 {ETIQUETA_CAMPO[c].nombre}
-                {!DATOS_PUBLICOS.includes(c) && <span className="etiqueta gris privado">solo vos</span>}
+                {config.datosPrivados.includes(c) && <span className="etiqueta gris privado">solo vos</span>}
               </label>
             ))}
           </fieldset>
         ))}
+        </div>
+        <div className="guardar-seleccion">
+          {esLaGuardada ? (
+            <span className="tenue">✓ Es tu selección guardada</span>
+          ) : (
+            <>
+              <button type="button" className="secundario chico" onClick={guardarSeleccion}>
+                Guardar selección
+              </button>
+              <span className="tenue">para que los próximos reportes arranquen así</span>
+            </>
+          )}
         </div>
         <label className="campo">
           <span className="campo-etiqueta">Nota para {alumno.nombre.split(' ')[0]}</span>

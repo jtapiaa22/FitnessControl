@@ -1,7 +1,7 @@
 import type { FilaComparacion } from '@shared/comparacion'
 import { ETIQUETA_CAMPO } from '@shared/etiquetas'
 import { formatearFecha, formatearNumero } from '@shared/formato'
-import { DATOS_PUBLICOS, type CampoReporte, type Control } from '@shared/tipos'
+import type { CampoReporte, Control } from '@shared/tipos'
 
 interface Props {
   filas: FilaComparacion[]
@@ -11,6 +11,8 @@ interface Props {
   campos?: readonly CampoReporte[]
   /** En el Reporte no se muestra la marca "solo vos". */
   enReporte?: boolean
+  /** Datos que la Instructora marcó como "solo vos" (en Configuración). */
+  privados?: readonly CampoReporte[]
 }
 
 const LADO = { izq: ' (izq.)', der: ' (der.)' } as const
@@ -19,7 +21,7 @@ const LADO = { izq: ' (izq.)', der: ' (der.)' } as const
  * Tabla "antes / ahora / diferencia". El color de la flecha solo indica si el
  * valor subió o bajó: no juzga si es bueno o malo (ver GLOSSARY.md, "Cambio").
  */
-export default function TablaComparacion({ filas, base, actual, campos, enReporte }: Props) {
+export default function TablaComparacion({ filas, base, actual, campos, enReporte, privados = [] }: Props) {
   const visibles = filas.filter((f) => (f.base !== null || f.actual !== null) && (!campos || campos.includes(f.campo)))
   if (visibles.length === 0) return <p className="tenue">Estos controles no tienen datos para comparar.</p>
 
@@ -43,7 +45,7 @@ export default function TablaComparacion({ filas, base, actual, campos, enReport
               <td>
                 {nombre}
                 {f.lado ? LADO[f.lado] : ''}
-                {!enReporte && !DATOS_PUBLICOS.includes(f.campo) && <span className="etiqueta gris privado">solo vos</span>}
+                {!enReporte && privados.includes(f.campo) && <span className="etiqueta gris privado">solo vos</span>}
               </td>
               <td className="num">{valor(f.base)}</td>
               <td className="num">{valor(f.actual)}</td>

@@ -94,6 +94,6 @@ Los términos están definidos en `GLOSSARY.md`.
 - Instalador .exe con electron-builder. Las actualizaciones de la v1 son manuales.
 
 ## Implicancias para el diseño
-- Cada medición tiene campos **públicos** (van al reporte del alumno) y **privados** (solo los ve la instructora).
+- Cada medición tiene campos **públicos** (van al reporte del alumno) y **privados** (solo los ve la instructora). La instructora elige cuáles son privados en Configuración (por defecto, ninguno).
 - La masa muscular está en kg y la grasa en %: para compararlas conviene mostrar también la grasa en kg (peso × %).
 - El entregable clave es un **reporte con buena presentación** (PDF o imagen) con la comparación, que reemplace la foto del Excel.

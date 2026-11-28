@@ -45,10 +45,11 @@ export function registrarActualizaciones(): void {
 
   if (!app.isPackaged) return
 
-  // Si algún día el repo pasa a ser privado: token de solo lectura embebido al compilar
-  // (FITNESS_UPDATE_TOKEN=... npm run release), como en KioscoApp. Hoy el repo es público.
+  // Las actualizaciones salen de jtapiaa22/FitnessControl_Release (público: no hace falta token).
+  // Si algún día ese repo pasa a ser privado: token de solo lectura embebido al compilar
+  // (FITNESS_UPDATE_TOKEN=... npm run release), como en KioscoApp.
   const token = process.env.FITNESS_UPDATE_TOKEN
-  if (token) autoUpdater.setFeedURL({ provider: 'github', owner: 'jtapiaa22', repo: 'FitnessControl', private: true, token })
+  if (token) autoUpdater.setFeedURL({ provider: 'github', owner: 'jtapiaa22', repo: 'FitnessControl_Release', private: true, token })
 
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = true

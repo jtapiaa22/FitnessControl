@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type Database from 'better-sqlite3'
+import { CAMPOS_REPORTE } from '@shared/tipos'
 import type { Alumno, AlumnoConResumen, AlumnoNuevo, Configuracion, ReporteGuardado, CampoReporte, Control, ControlNuevo } from '@shared/tipos'
 
 type Fila = Record<string, unknown>
@@ -49,6 +50,17 @@ function actualizarFila(db: Database.Database, tabla: string, id: string, params
   const cols = Object.keys(params).filter((c) => c !== 'id')
   if (cols.length === 0) return
   db.prepare(`UPDATE ${tabla} SET ${cols.map((c) => `${c} = @${c}`).join(', ')} WHERE id = @id`).run({ ...params, id })
+}
+
+/** Lista de campos guardada como JSON; ignora lo que no sea un campo conocido. */
+function leerCampos(json: string | null): CampoReporte[] {
+  if (!json) return []
+  try {
+    const lista = JSON.parse(json) as unknown
+    return Array.isArray(lista) ? CAMPOS_REPORTE.filter((c) => lista.includes(c)) : []
+  } catch {
+    return []
+  }
 }
 
 const SQL_REPORTE = `
@@ -144,16 +156,22 @@ export function crearRepositorio(db: Database.Database) {
           logo: v('logo'),
           carpetaBackup: v('carpetaBackup'),
           ultimoBackup: v('ultimoBackup'),
-          errorBackup: v('errorBackup')
+          errorBackup: v('errorBackup'),
+          datosPrivados: leerCampos(v('datosPrivados')),
+          seleccionReporte: v('seleccionReporte') === null ? null : leerCampos(v('seleccionReporte'))
         }
       },
       guardar(cambios: Partial<Configuracion>): Configuracion {
         const stmt = db.prepare(
           'INSERT INTO configuracion (clave, valor, actualizado_en) VALUES (?, ?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor, actualizado_en = excluded.actualizado_en'
         )
-        const permitidas: (keyof Configuracion)[] = ['nombreInstructora', 'contacto', 'logo', 'carpetaBackup', 'ultimoBackup', 'errorBackup']
+        const permitidas: (keyof Configuracion)[] = ['nombreInstructora', 'contacto', 'logo', 'carpetaBackup', 'ultimoBackup', 'errorBackup', 'datosPrivados', 'seleccionReporte']
         db.transaction(() => {
-          for (const clave of permitidas) if (clave in cambios) stmt.run(clave, cambios[clave] ?? null, ahora())
+          for (const clave of permitidas) {
+            if (!(clave in cambios)) continue
+            const valor = cambios[clave]
+            stmt.run(clave, Array.isArray(valor) ? JSON.stringify(valor) : (valor ?? null), ahora())
+          }
         })()
         return this.obtener()
       }

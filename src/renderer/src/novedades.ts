@@ -2,6 +2,17 @@
 // Al publicar una versión nueva (npm run release), agregá su entrada arriba de todo.
 export const NOVEDADES: { version: string; cambios: string[] }[] = [
   {
+    version: '0.1.2',
+    cambios: [
+      'Reporte: "Marcar todos" en cada grupo y "Guardar selección" para que los próximos reportes arranquen con tus tildes.',
+      'Elegís qué datos son "solo vos" en Configuración (por defecto, ninguno).',
+      'Las opciones del reporte se desplazan aparte de la vista previa: la nota y "Guardar PDF" siempre a mano.',
+      'Lista de alumnos: ordenala por nombre, últimos agregados, último o próximo control. La búsqueda ignora tildes.',
+      'El sexo del alumno ahora es obligatorio.',
+      'Diálogos y avisos propios de la app, y aviso si salís de un formulario sin guardar.'
+    ]
+  },
+  {
     version: '0.1.1',
     cambios: [
       'Comparación: figura del cuerpo con cada medida y su cambio, en los dos controles comparados.',

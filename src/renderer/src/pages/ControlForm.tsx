@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { alturaEnMetros, imc, masaGrasaKg, type UnidadAltura } from '@shared/calculos'
 import { avisosDeControl, type CampoNumerico } from '@shared/avisos'
 import { formatearFecha, formatearNumero, hoyLocal, parsearNumero } from '@shared/formato'
 import type { Alumno, Control, ControlNuevo } from '@shared/tipos'
 import CampoNumero from '../components/CampoNumero'
+import { useCambiosSinGuardar, useInterfaz } from '../interfaz'
 
 type Lado = 'izq' | 'der'
 
@@ -59,6 +60,16 @@ export default function ControlForm() {
   const [lado, setLado] = useState<Lado>('izq')
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
+  const { avisar, confirmar, salir } = useInterfaz()
+
+  // Cambios sin guardar: se compara lo escrito con lo que había al abrir el formulario.
+  const [cargado, setCargado] = useState(false)
+  const inicial = useRef<string | null>(null)
+  const firma = JSON.stringify([fecha, altura, unidadAltura, valores, ambosLados, lado])
+  useEffect(() => {
+    if (cargado && inicial.current === null) inicial.current = firma
+  }, [cargado, firma])
+  useCambiosSinGuardar(cargado && inicial.current !== null && firma !== inicial.current)
 
   useEffect(() => {
     Promise.all([window.api.alumnos.obtener(alumnoId), window.api.controles.listarPorAlumno(alumnoId)])
@@ -81,6 +92,7 @@ export default function ControlForm() {
             setLado(ladoDe(ultimo))
           }
         }
+        setCargado(true)
       })
       .catch((e: Error) => setError(e.message))
   }, [alumnoId, controlId])
@@ -136,6 +148,8 @@ export default function ControlForm() {
       if (alumno && numeros.alturaM !== null && numeros.alturaM !== undefined && numeros.alturaM !== alumno.alturaM) {
         await window.api.alumnos.actualizar(alumnoId, { alturaM: numeros.alturaM })
       }
+      inicial.current = firma
+      avisar('Control guardado')
       navegar(`/alumnos/${alumnoId}`, { replace: true })
     } catch (err) {
       setError((err as Error).message)
@@ -144,8 +158,17 @@ export default function ControlForm() {
   }
 
   async function eliminar() {
-    if (!controlId || !confirm(`¿Eliminar el control del ${formatearFecha(fecha)}? No se puede deshacer.`)) return
+    if (!controlId) return
+    const ok = await confirmar({
+      titulo: '¿Eliminar este control?',
+      mensaje: `Se borra el control del ${formatearFecha(fecha)} con todas sus medidas. No se puede deshacer.`,
+      confirmar: 'Eliminar control',
+      peligro: true
+    })
+    if (!ok) return
     await window.api.controles.eliminar(controlId)
+    inicial.current = firma
+    avisar('Control eliminado')
     navegar(`/alumnos/${alumnoId}`, { replace: true })
   }
 
@@ -244,7 +267,7 @@ export default function ControlForm() {
           <button type="submit" disabled={guardando}>
             {guardando ? 'Guardando…' : 'Guardar control'}
           </button>
-          <button type="button" className="secundario" onClick={() => navegar(-1)}>
+          <button type="button" className="secundario" onClick={() => salir(() => navegar(-1))}>
             Cancelar
           </button>
           {controlId && (

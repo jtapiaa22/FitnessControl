@@ -18,6 +18,12 @@ export const ETIQUETA_CAMPO: Record<CampoReporte, { nombre: string; unidad: stri
   brazoContraido: { nombre: 'Brazo contraído', unidad: 'cm', decimales: 1 }
 }
 
+/** Campos agrupados como se cargan: primero la balanza, después la cinta. */
+export const GRUPOS_CAMPOS: { titulo: string; campos: CampoReporte[] }[] = [
+  { titulo: 'Balanza', campos: ['peso', 'imc', 'grasaPct', 'masaGrasa', 'musculo', 'grasaVisceral', 'masaOsea', 'proteinaPct', 'metabolismoBasal'] },
+  { titulo: 'Medidas', campos: ['pecho', 'cintura', 'cadera', 'muslo', 'brazoRelajado', 'brazoContraido'] }
+]
+
 export const ETIQUETA_OBJETIVO: Record<Objetivo, string> = {
   bajar: 'Bajar',
   subir: 'Subir',

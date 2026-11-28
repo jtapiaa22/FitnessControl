@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { mensajeDeError } from '../errores'
+import { useInterfaz } from '../interfaz'
 
 /** Copias de seguridad: carpeta, última copia, copia manual y restaurar. */
 export default function CopiasDeSeguridad() {
@@ -8,6 +9,7 @@ export default function CopiasDeSeguridad() {
   const [errorCopia, setErrorCopia] = useState<string | null>(null)
   const [estado, setEstado] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  const { avisar, confirmar } = useInterfaz()
 
   const cargar = useCallback(async () => {
     const [c, cfg] = await Promise.all([window.api.backup.carpeta(), window.api.configuracion.obtener()])
@@ -42,18 +44,19 @@ export default function CopiasDeSeguridad() {
   const copiarAhora = () =>
     accion(async () => {
       await window.api.backup.hacerCopia()
-      setEstado({ tipo: 'ok', texto: 'Copia guardada.' })
+      avisar('Copia de seguridad guardada')
     })
 
   const restaurar = () =>
     accion(async () => {
       const copia = await window.api.backup.elegirCopia()
       if (!copia) return
-      const ok = confirm(
-        `Esta copia tiene ${copia.alumnos} alumnos y ${copia.controles} controles.\n\n` +
-          'Restaurarla REEMPLAZA todos los datos actuales de la app. Antes de reemplazarlos se guarda una copia de los datos actuales, por si hace falta volver atrás.\n\n' +
-          '¿Restaurar y reiniciar la app?'
-      )
+      const ok = await confirmar({
+        titulo: '¿Restaurar esta copia?',
+        mensaje: `La copia tiene ${copia.alumnos} alumnos y ${copia.controles} controles. Reemplaza todos los datos actuales de la app (antes se guarda una copia de los actuales, por si hace falta volver atrás). La app se reinicia.`,
+        confirmar: 'Restaurar y reiniciar',
+        peligro: true
+      })
       if (ok) await window.api.backup.restaurar(copia.ruta)
     })
 

@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import App from './App'
+import { ProveedorInterfaz } from './interfaz'
 import './estilos.css'
 
 // Soltar un archivo sobre la ventana haría que Chromium lo abra y reemplace la app:
@@ -13,7 +14,9 @@ for (const evento of ['dragover', 'drop'] as const) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
-      <App />
+      <ProveedorInterfaz>
+        <App />
+      </ProveedorInterfaz>
     </HashRouter>
   </StrictMode>
 )

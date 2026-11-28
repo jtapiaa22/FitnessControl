@@ -7,6 +7,7 @@ import { formatearFecha, formatearNumero, hoyLocal } from '@shared/formato'
 import type { Alumno, Control, ReporteGuardado } from '@shared/tipos'
 import AccionesReporte from '../components/AccionesReporte'
 import EstadoControl from '../components/EstadoControl'
+import { useInterfaz } from '../interfaz'
 
 export default function FichaAlumno() {
   const { id } = useParams() as { id: string }
@@ -15,6 +16,7 @@ export default function FichaAlumno() {
   const [controles, setControles] = useState<Control[]>([])
   const [reportes, setReportes] = useState<ReporteGuardado[]>([])
   const [error, setError] = useState<string | null>(null)
+  const { avisar, confirmar } = useInterfaz()
 
   const cargar = useCallback(async () => {
     try {
@@ -39,13 +41,27 @@ export default function FichaAlumno() {
 
   async function archivar(archivado: boolean) {
     setAlumno(await window.api.alumnos.actualizar(id, { archivado }))
+    avisar(archivado ? 'Alumno archivado' : 'Alumno desarchivado')
   }
 
   async function eliminar() {
     if (!alumno) return
-    if (!confirm(`¿Eliminar a ${alumno.nombre} y sus ${controles.length} controles? Esta acción no se puede deshacer.`)) return
-    if (!confirm(`Confirmá de nuevo: se borra todo el historial de ${alumno.nombre} para siempre.`)) return
+    const primero = await confirmar({
+      titulo: `¿Eliminar a ${alumno.nombre}?`,
+      mensaje: `Se borran sus ${controles.length} controles y su historial de reportes. Esta acción no se puede deshacer.`,
+      confirmar: 'Eliminar',
+      peligro: true
+    })
+    if (!primero) return
+    const segundo = await confirmar({
+      titulo: 'Confirmá de nuevo',
+      mensaje: `Se borra todo el historial de ${alumno.nombre} para siempre.`,
+      confirmar: 'Eliminar para siempre',
+      peligro: true
+    })
+    if (!segundo) return
     await window.api.alumnos.eliminar(id)
+    avisar('Alumno eliminado')
     navegar('/alumnos', { replace: true })
   }
 
@@ -162,6 +178,7 @@ export default function FichaAlumno() {
                       title="Quita el reporte de esta lista. El PDF queda en la compu."
                       onClick={async () => {
                         await window.api.reporte.quitar(r.id)
+                        avisar('Reporte quitado de la lista')
                         await cargar()
                       }}
                     >

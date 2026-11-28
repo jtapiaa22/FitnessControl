@@ -64,15 +64,15 @@ Si un valor subió, bajó o quedó igual entre los dos Controles de una Comparac
 _Avoid_: Valoración, mejora, retroceso, progreso
 
 **Reporte**:
-PDF detallado, con gráficos, que la Instructora le entrega al Alumno con una Comparación. Ella elige qué datos incluir y puede agregar un texto propio. Queda en el historial del Alumno: hay uno solo por cada par de Controles, y generarlo de nuevo lo reemplaza.
+PDF detallado, con gráficos, que la Instructora le entrega al Alumno con una Comparación. Ella elige qué datos incluir (cada Reporte nuevo arranca con la selección que ella guardó con "Guardar selección"; si no guardó ninguna, con todo menos los Datos privados) y puede agregar un texto propio. Queda en el historial del Alumno: hay uno solo por cada par de Controles, y generarlo de nuevo lo reemplaza.
 _Avoid_: Ficha, informe, planilla
 
 **Nota del reporte**:
 Texto libre que la Instructora escribe paral Alumno en un Reporte. Queda guardado con el Control.
 _Avoid_: Comentario, observación
 
-**Dato público**:
-Valor que el Reporte incluye por defecto: peso, % grasa, masa grasa, músculo, grasa visceral y las Medidas.
-
 **Dato privado**:
-Valor que el Reporte no incluye por defecto: % proteína, metabolismo basal y masa ósea.
+Dato que la Instructora marcó como "solo vos" en Configuración. Se muestra con esa etiqueta y no viene tildado en el Reporte (ella puede agregarlo a mano). Por defecto no hay ninguno: lo decide ella.
+
+**Dato público**:
+Cualquier dato que no sea privado.

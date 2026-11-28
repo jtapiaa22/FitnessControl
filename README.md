@@ -23,7 +23,10 @@ npm run dev
 
 ## Publicar una versión nueva (actualización automática)
 
-Mismo esquema que KioscoApp: la app instalada se actualiza sola desde **GitHub Releases** de este repo.
+Mismo esquema que KioscoApp: la app instalada se actualiza sola desde **GitHub Releases**, pero las releases van a un repo aparte:
+
+- **Código:** `jtapiaa22/FitnessControl` (este repo; puede ser privado).
+- **Instaladores:** [`jtapiaa22/FitnessControl_Release`](https://github.com/jtapiaa22/FitnessControl_Release), público. De ahí descarga quien compra la app y de ahí se actualiza sola.
 
 1. Subí la versión en `package.json` (por ejemplo, de 0.1.0 a 0.1.1):
 
@@ -31,15 +34,15 @@ Mismo esquema que KioscoApp: la app instalada se actualiza sola desde **GitHub R
    npm version patch --no-git-tag-version
    ```
 
-2. Agregá las novedades de la versión arriba de todo en `src/renderer/src/novedades.ts` (se muestran en Configuración → Acerca de).
+2. Agregá las novedades de la versión arriba de todo en `src/renderer/src/novedades.ts`. Se muestran en Configuración → Acerca de y son también las notas de la release en GitHub (sin esa entrada, `npm run release` no publica).
 
-3. Publicala. Usa la variable de entorno `GH_TOKEN_FITNESSCONTROL` (o, si no existe, `GH_TOKEN`), con permiso **Contents: Read and write** sobre este repo:
+3. Publicala. Usa la variable de entorno `GH_TOKEN_FitnessControl_release`, con permiso **Contents: Read and write** sobre `FitnessControl_Release` (si la acabás de crear, abrí una terminal nueva):
 
    ```powershell
    npm run release
    ```
 
-   Esto crea la release `v0.1.1` en GitHub con el instalador, su `.blockmap` y `latest.yml`.
+   Esto crea la release (por ejemplo `v0.1.2`) en `FitnessControl_Release` con el instalador, su `.blockmap` y `latest.yml`.
 
 4. Hacé commit y push del cambio de versión.
 
@@ -50,9 +53,9 @@ Mismo esquema que KioscoApp: la app instalada se actualiza sola desde **GitHub R
 - También puede buscar a mano en **Configuración → Acerca de → Buscar actualizaciones**.
 
 **Importante:**
-- Solo se actualizan las instalaciones hechas desde la versión 0.1.0 en adelante con actualizaciones (este commit o posterior). Si alguien tiene un instalador anterior, hay que instalarle una vez el nuevo a mano.
+- Desde la 0.1.2 las actualizaciones salen de `FitnessControl_Release`. Una instalación de la 0.1.0 o 0.1.1 todavía las busca en el repo del código: hay que instalarle una vez a mano el instalador 0.1.2 (los datos no se pierden).
 - En `npm run dev` las actualizaciones están desactivadas.
-- El repo es **público**, así que la app no necesita ningún token para bajar actualizaciones. Si algún día lo pasás a privado, hay que compilar con un token de solo lectura: `FITNESS_UPDATE_TOKEN=... npm run release`, igual que `KIOSCO_UPDATE_TOKEN` en KioscoApp. Ver `src/main/actualizaciones.ts`.
+- `FitnessControl_Release` es **público**, así que la app no necesita ningún token para bajar actualizaciones. Si algún día lo pasás a privado, hay que compilar con un token de solo lectura: `FITNESS_UPDATE_TOKEN=... npm run release`, igual que `KIOSCO_UPDATE_TOKEN` en KioscoApp. Ver `src/main/actualizaciones.ts`.
 
 ## Generar el instalador (sin publicar)
 

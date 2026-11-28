@@ -1,6 +1,9 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { ETIQUETA_CAMPO, GRUPOS_CAMPOS } from '@shared/etiquetas'
+import type { CampoReporte } from '@shared/tipos'
 import AcercaDe from '../components/AcercaDe'
 import CopiasDeSeguridad from '../components/CopiasDeSeguridad'
+import { useInterfaz } from '../interfaz'
 
 const TAMANO_MAXIMO_LOGO = 1_500_000
 
@@ -9,7 +12,8 @@ export default function Configuracion() {
   const [nombre, setNombre] = useState('')
   const [contacto, setContacto] = useState('')
   const [logo, setLogo] = useState<string | null>(null)
-  const [mensaje, setMensaje] = useState<string | null>(null)
+  const [privados, setPrivados] = useState<CampoReporte[]>([])
+  const { avisar } = useInterfaz()
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -17,6 +21,7 @@ export default function Configuracion() {
       setNombre(c.nombreInstructora ?? '')
       setContacto(c.contacto ?? '')
       setLogo(c.logo)
+      setPrivados(c.datosPrivados)
     })
   }, [])
 
@@ -33,15 +38,24 @@ export default function Configuracion() {
 
   async function guardar(e: FormEvent) {
     e.preventDefault()
-    setMensaje(null)
-    await window.api.configuracion.guardar({ nombreInstructora: nombre.trim() || null, contacto: contacto.trim() || null, logo })
-    setMensaje('Guardado.')
+    // Lo que recién marca como "solo vos" deja de venir tildado en el próximo Reporte.
+    const antes = await window.api.configuracion.obtener()
+    const nuevos = privados.filter((c) => !antes.datosPrivados.includes(c))
+    const ultimos = antes.seleccionReporte?.filter((c) => !nuevos.includes(c)) ?? null
+    await window.api.configuracion.guardar({
+      nombreInstructora: nombre.trim() || null,
+      contacto: contacto.trim() || null,
+      logo,
+      datosPrivados: privados,
+      seleccionReporte: ultimos
+    })
+    avisar('Configuración guardada')
   }
 
   return (
     <section>
       <h1>Configuración</h1>
-      <p className="tenue">Estos datos aparecen en el encabezado de los reportes.</p>
+      <p className="tenue">Tus datos y tu logo aparecen en el encabezado de los reportes.</p>
       <form onSubmit={guardar} className="formulario" style={{ maxWidth: 880 }}>
         <fieldset>
           <legend>Tus datos</legend>
@@ -73,10 +87,33 @@ export default function Configuracion() {
             </div>
           </div>
         </fieldset>
+        <fieldset>
+          <legend>Datos solo para vos</legend>
+          <p className="tenue">
+            Marcá los datos que preferís no mostrarle al alumno. Se ven con la etiqueta «solo vos» y no vienen tildados en el reporte
+            (igual podés agregarlos a mano).
+          </p>
+          {GRUPOS_CAMPOS.map((g) => (
+            <div key={g.titulo} className="grupo-privados">
+              <span className="campo-etiqueta">{g.titulo}</span>
+              <div className="fila">
+                {g.campos.map((c) => (
+                  <label key={c} className="check">
+                    <input
+                      type="checkbox"
+                      checked={privados.includes(c)}
+                      onChange={() => setPrivados((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]))}
+                    />
+                    {ETIQUETA_CAMPO[c].nombre}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </fieldset>
         {error && <p className="error">{error}</p>}
         <div className="acciones">
           <button type="submit">Guardar</button>
-          {mensaje && <span className="tenue">{mensaje}</span>}
         </div>
       </form>
       <div style={{ maxWidth: 880, marginTop: '1.5rem' }}>

@@ -7,7 +7,7 @@ Desktop app (Electron + TypeScript) for a personal-training instructor: record e
 - `npm run dev`: app en modo desarrollo
 - `npm run typecheck` / `npm test` / `npm run build`
 - `npm run instalador`: instalador de Windows en `release/<versión>/` (config en `electron-builder.yml`, ícono en `build/`)
-- `npm run release`: publica en GitHub Releases (usa `GH_TOKEN_FITNESSCONTROL`, o `GH_TOKEN`; ver scripts/publicar.mjs); la app instalada se actualiza sola con electron-updater (`src/main/actualizaciones.ts`). Subir antes la versión con `npm version patch --no-git-tag-version`.
+- `npm run release`: publica en GitHub Releases de `jtapiaa22/FitnessControl_Release` (repo público solo con instaladores; usa `GH_TOKEN_FitnessControl_release`; las notas salen de `src/renderer/src/novedades.ts`; ver scripts/publicar.mjs); la app instalada se actualiza sola con electron-updater (`src/main/actualizaciones.ts`). Subir antes la versión con `npm version patch --no-git-tag-version`.
 - `npm run demo` / `npm run demo -- --borrar`: alumnos de ejemplo marcados `(alumno de ejemplo)` en las notas (con la app cerrada)
 - Pruebas automáticas sin tocar datos reales: `FITNESS_DATOS`, `FITNESS_PDF_DESTINO`, `FITNESS_COPIA_A_RESTAURAR`, `FITNESS_SIN_ABRIR` (ver README)
 - Carpetas en `src/main/carpetas.ts`: la app instalada usa `%APPDATA%\fitness-control` (y Documentos\FitnessControl para copias y reportes); `npm run dev` usa `.datos-dev\` dentro del proyecto. Nunca se mezclan. Solo el proceso main abre la base.
@@ -19,7 +19,8 @@ Desktop app (Electron + TypeScript) for a personal-training instructor: record e
 - `src/shared/`: tipos de dominio, API del preload y cálculos puros (testeables con Vitest, sin DB).
 - `src/main/`: proceso principal, backup, PDF, SQLite (`db/esquema.ts` con migraciones por `user_version`) e IPC.
 - `src/preload/`: expone `window.api` (contextIsolation activado).
-- `src/renderer/`: React + react-router (HashRouter).
+- `src/renderer/`: React + react-router (HashRouter). Confirmaciones, avisos breves y "¿Salir sin guardar?" van por `src/renderer/src/interfaz.tsx` (`useInterfaz`, `useCambiosSinGuardar`): no usar `window.confirm`.
+- Diseño y movimiento según las skills `apple-design` y `animation-performance`: animar solo `transform`/`opacity`, nunca `transition: all`, y respetar `prefers-reduced-motion`.
 
 ## Agent skills
 

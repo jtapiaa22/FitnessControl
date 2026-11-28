@@ -1,6 +1,6 @@
 # Instalador de Windows.
 #   npm run instalador → solo genera el instalador en release/<versión>/
-#   npm run release    → lo genera y lo publica en GitHub Releases (necesita GH_TOKEN);
+#   npm run release    → lo genera y lo publica en GitHub Releases (ver scripts/publicar.mjs);
 #                        las apps instaladas se actualizan solas desde ahí.
 appId: com.tadevstudio.fitnesscontrol
 productName: FitnessControl
@@ -38,9 +38,10 @@ nsis:
   language: '3082'
   # Al desinstalar NO se borran los datos (%APPDATA%\fitness-control).
   deleteAppDataOnUninstall: false
-# Actualizaciones: GitHub Releases del repo (público). electron-updater lee latest.yml.
+# Actualizaciones: GitHub Releases de jtapiaa22/FitnessControl_Release (público, solo instaladores;
+# el código vive en jtapiaa22/FitnessControl, privado). electron-updater lee latest.yml de ahí.
 publish:
   provider: github
   owner: jtapiaa22
-  repo: FitnessControl
+  repo: FitnessControl_Release
   releaseType: release

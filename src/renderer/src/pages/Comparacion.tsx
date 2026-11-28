@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { masaGrasaKg } from '@shared/calculos'
 import { compararControles } from '@shared/comparacion'
 import { formatearFecha } from '@shared/formato'
-import type { Alumno, Control } from '@shared/tipos'
+import type { Alumno, CampoReporte, Control } from '@shared/tipos'
 import DetalleMedida from '../components/DetalleMedida'
 import FiguraMedidas, { type InteraccionFigura } from '../components/FiguraMedidas'
 import type { ZonaMedida } from '../components/siluetas'
@@ -20,6 +20,7 @@ export default function Comparacion() {
   const [alumno, setAlumno] = useState<Alumno | null>(null)
   const [controles, setControles] = useState<Control[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [privados, setPrivados] = useState<CampoReporte[]>([])
   // Zona del cuerpo bajo el mouse (se resalta en las dos siluetas) y zona elegida con un clic.
   const [resaltada, setResaltada] = useState<ZonaMedida | null>(null)
   const [elegida, setElegida] = useState<ZonaMedida | null>(null)
@@ -31,6 +32,7 @@ export default function Comparacion() {
         setControles(c)
       })
       .catch((e: Error) => setError(e.message))
+    void window.api.configuracion.obtener().then((c) => setPrivados(c.datosPrivados))
   }, [id])
 
   const n = controles?.length ?? 0
@@ -117,7 +119,7 @@ export default function Comparacion() {
         ) : null}
       </div>
 
-      <TablaComparacion filas={compararControles(base, actual)} base={base} actual={actual} />
+      <TablaComparacion filas={compararControles(base, actual)} base={base} actual={actual} privados={privados} />
 
       <h2>Medidas en el cuerpo</h2>
       <p className="tenue ayuda-figuras">Pasá el mouse por una parte del cuerpo para compararla, o tocala para ver su detalle.</p>

@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { alturaEnMetros, type UnidadAltura } from '@shared/calculos'
 import { ETIQUETA_OBJETIVO, ETIQUETA_SEXO } from '@shared/etiquetas'
 import { formatearNumero, parsearNumero } from '@shared/formato'
 import type { AlumnoNuevo, Objetivo, Sexo } from '@shared/tipos'
+import { useCambiosSinGuardar, useInterfaz } from '../interfaz'
 
 /** Alta y edición de un Alumno. Ruta: /alumnos/nuevo o /alumnos/:id/editar. */
 export default function AlumnoForm() {
@@ -19,11 +20,22 @@ export default function AlumnoForm() {
   const [frecuencia, setFrecuencia] = useState('7')
   const [notas, setNotas] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const { avisar, salir } = useInterfaz()
+
+  // Cambios sin guardar: se compara lo escrito con lo que había al abrir el formulario.
+  const [cargado, setCargado] = useState(!id)
+  const inicial = useRef<string | null>(null)
+  const firma = JSON.stringify([nombre, telefono, fechaNacimiento, sexo, altura, objetivo, frecuencia, notas])
+  useEffect(() => {
+    if (cargado && inicial.current === null) inicial.current = firma
+  }, [cargado, firma])
+  useCambiosSinGuardar(cargado && inicial.current !== null && firma !== inicial.current)
 
   useEffect(() => {
     if (!id) return
     window.api.alumnos.obtener(id).then((a) => {
       if (!a) return
+      setCargado(true)
       setNombre(a.nombre)
       setTelefono(a.telefono ?? '')
       setFechaNacimiento(a.fechaNacimiento ?? '')
@@ -47,6 +59,7 @@ export default function AlumnoForm() {
     e.preventDefault()
     setError(null)
     if (!nombre.trim()) return setError('El nombre es obligatorio.')
+    if (!sexo) return setError('El sexo es obligatorio.')
     const alturaNum = parsearNumero(altura)
     if (Number.isNaN(alturaNum)) return setError('La altura no es un número válido.')
     const frecuenciaDias = Number.parseInt(frecuencia, 10)
@@ -64,6 +77,8 @@ export default function AlumnoForm() {
     }
     try {
       const alumno = id ? await window.api.alumnos.actualizar(id, datos) : await window.api.alumnos.crear(datos)
+      inicial.current = firma
+      avisar(id ? 'Cambios guardados' : 'Alumno agregado')
       navegar(`/alumnos/${alumno.id}`, { replace: true })
     } catch (err) {
       setError((err as Error).message)
@@ -88,9 +103,9 @@ export default function AlumnoForm() {
             <input type="date" value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)} />
           </label>
           <label className="campo">
-            <span className="campo-etiqueta">Sexo</span>
+            <span className="campo-etiqueta">Sexo *</span>
             <select value={sexo} onChange={(e) => setSexo(e.target.value as Sexo | '')}>
-              <option value="">—</option>
+              <option value="" disabled>Elegí…</option>
               {Object.entries(ETIQUETA_SEXO).map(([v, t]) => (
                 <option key={v} value={v}>
                   {t}
@@ -133,7 +148,7 @@ export default function AlumnoForm() {
         {error && <p className="error">{error}</p>}
         <div className="acciones">
           <button type="submit">Guardar</button>
-          <button type="button" className="secundario" onClick={() => navegar(-1)}>
+          <button type="button" className="secundario" onClick={() => salir(() => navegar(-1))}>
             Cancelar
           </button>
         </div>
