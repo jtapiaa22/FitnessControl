@@ -2,6 +2,10 @@
 // Al publicar una versión nueva (npm run release), agregá su entrada arriba de todo.
 export const NOVEDADES: { version: string; cambios: string[] }[] = [
   {
+    version: '0.1.3',
+    cambios: ['Ícono nuevo con la marca de TADevStudio.']
+  },
+  {
     version: '0.1.2',
     cambios: [
       'Reporte: "Marcar todos" en cada grupo y "Guardar selección" para que los próximos reportes arranquen con tus tildes.',
