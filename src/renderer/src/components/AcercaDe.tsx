@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { EstadoActualizacion } from '@shared/api'
-import icono from '../assets/icono.png'
+// Ícono con la marca TADevStudio (en alta resolución, para que la marca se note).
+import icono from '../assets/icono-marca.png'
 import { mensajeDeError } from '../errores'
 import { NOVEDADES } from '../novedades'
 import { useActualizacion } from '../useActualizacion'
