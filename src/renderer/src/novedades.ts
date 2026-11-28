@@ -3,7 +3,9 @@
 export const NOVEDADES: { version: string; cambios: string[] }[] = [
   {
     version: '0.1.3',
-    cambios: ['Ícono nuevo con la marca de TADevStudio.']
+    cambios: [
+      'Ícono nuevo con la marca de TADevStudio.'
+    ]
   },
   {
     version: '0.1.2',
