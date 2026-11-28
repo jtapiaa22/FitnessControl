@@ -1,10 +1,11 @@
 // Carga alumnos de ejemplo en la base local para probar la app.
 //   npm run demo            → carga los alumnos de ejemplo
 //   npm run demo -- --borrar → borra solo los alumnos de ejemplo
+// También deja tus datos y el estilo del Reporte con la marca de TADevStudio (logo en scripts/demo/).
 // Los alumnos de ejemplo terminan sus notas con "(alumno de ejemplo)"; nunca se tocan otros.
 // (También borra los de versiones anteriores, marcados con "[Demo]" al principio.)
 // Cerrá la app antes de correrlo.
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -181,6 +182,23 @@ for (const [alumno, nombres] of enTurnos) {
   const id = idDe(alumno)
   if (id) repo.turnos.definirDelAlumno(id, nombres.map((n) => turnoDe(n).id))
 }
+
+// 7. Datos y estilo del Reporte de ejemplo: la marca de TADevStudio (logo, nombre y colores).
+const logo = `data:image/png;base64,${readFileSync(new URL('./demo/logo-tadevstudio.png', import.meta.url)).toString('base64')}`
+repo.configuracion.guardar({
+  nombreInstructora: 'TADevStudio',
+  contacto: 'FitnessControl · datos de ejemplo',
+  logo,
+  estiloReporte: {
+    color: '#2e68ff',
+    colorOscuro: '#0f172a',
+    encabezado: 'oscuro',
+    fotoEncabezado: null,
+    logoDeFondo: true,
+    pie: 'FitnessControl · Una app de TADevStudio',
+    tipografia: 'moderna'
+  }
+})
 
 console.log(`Cargados ${cargados.length} alumnos de ejemplo en ${ruta}:`)
 for (const n of cargados) console.log(`  - ${n}`)

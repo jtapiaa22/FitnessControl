@@ -8,7 +8,7 @@ Desktop app (Electron + TypeScript) for a personal-training instructor: record e
 - `npm run typecheck` / `npm test` / `npm run build`
 - `npm run instalador`: instalador de Windows en `release/<versión>/` (config en `electron-builder.yml`, ícono en `build/`)
 - `npm run release`: publica en GitHub Releases de `jtapiaa22/FitnessControl_Release` (repo público solo con instaladores; usa `GH_TOKEN_FitnessControl_release`; las notas salen de `src/renderer/src/novedades.ts`; ver scripts/publicar.mjs); la app instalada se actualiza sola con electron-updater (`src/main/actualizaciones.ts`). Subir antes la versión con `npm version patch --no-git-tag-version`.
-- `npm run demo` / `npm run demo -- --borrar`: alumnos de ejemplo marcados `(alumno de ejemplo)` en las notas, con turnos de ejemplo (con la app cerrada; corre con Node directo, por eso enseña el alias `@shared` con `registerHooks`)
+- `npm run demo` / `npm run demo -- --borrar`: alumnos de ejemplo marcados `(alumno de ejemplo)` en las notas, con turnos de ejemplo y la marca de TADevStudio en Configuración (logo en `scripts/demo/`; con la app cerrada; corre con Node directo, por eso enseña el alias `@shared` con `registerHooks`)
 - Pruebas automáticas sin tocar datos reales: `FITNESS_DATOS`, `FITNESS_PDF_DESTINO`, `FITNESS_COPIA_A_RESTAURAR`, `FITNESS_SIN_ABRIR` (ver README)
 - Carpetas en `src/main/carpetas.ts`: la app instalada usa `%APPDATA%\fitness-control` (y Documentos\FitnessControl para copias y reportes); `npm run dev` usa `.datos-dev\` dentro del proyecto. Nunca se mezclan. Solo el proceso main abre la base.
 - Copias de seguridad: `src/main/backup.ts` (copia al cerrar, últimas 30, restaurar guardando antes la base actual).

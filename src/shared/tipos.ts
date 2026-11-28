@@ -1,3 +1,5 @@
+import type { EstiloReporte } from './estiloReporte'
+
 // Modelo de dominio compartido entre main, preload y renderer.
 // Los nombres siguen GLOSSARY.md.
 
@@ -140,4 +142,6 @@ export interface Configuracion {
   datosPrivados: CampoReporte[]
   /** Selección de datos que la Instructora guardó como predeterminada ("Guardar selección" en el Reporte); null = no guardó ninguna. */
   seleccionReporte: CampoReporte[] | null
+  /** Cómo se ve el Reporte: colores, encabezado, foto, tipografía y pie (ver estiloReporte.ts). */
+  estiloReporte: EstiloReporte
 }

@@ -82,7 +82,14 @@ a:hover { text-decoration: underline; }
 .barra nav a.active { background: var(--acento); color: #fff; }
 .barra nav a.active svg { color: #fff; }
 .barra { display: flex; flex-direction: column; }
-.firma { margin-top: auto; padding: 0 0.75rem; font-size: 0.75rem; letter-spacing: 0.01em; color: var(--tenue); }
+.achicar-barra {
+  margin-top: auto; margin-bottom: 0.75rem; justify-content: flex-start; gap: 0.75rem;
+  min-height: 0; padding: 0.5rem 0.75rem; border-radius: var(--radio-chico);
+  background: none; color: var(--tenue); font-size: 0.875rem; font-weight: 500;
+}
+.achicar-barra:hover { background: rgba(0, 0, 0, 0.05); color: var(--texto); }
+.achicar-barra svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.firma { padding: 0 0.75rem; font-size: 0.75rem; letter-spacing: 0.01em; color: var(--tenue); }
 .firma strong { color: var(--texto); font-weight: 600; }
 .contenido { padding: 2.25rem var(--margen) 4rem; min-width: 0; }
 /* Al cambiar de pantalla el contenido aparece con un fundido corto (solo opacidad). */
@@ -352,28 +359,33 @@ button.whatsapp:hover { background: #1ebe5b; }
  * La hoja del Reporte conserva tamaños de impresión en px (A4), independientes
  * de la escala de la app: lo que se ve acá es exactamente lo que sale en el PDF.
  */
-.hoja { width: 794px; min-height: 1123px; margin: 0 auto; background: #fff; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12); border-radius: 4px; padding: 38px 40px; color: #1f2a24; font-size: 13px; line-height: 1.35; }
-.hoja h2 { font-size: 15px; margin: 22px 0 10px; letter-spacing: 0; line-height: 1.3; }
+.hoja { position: relative; width: 794px; min-height: 1123px; margin: 0 auto; background: #fff; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12); border-radius: 4px; padding: 38px 40px; color: #1f2a24; font-size: 13px; line-height: 1.35; }
+.hoja h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 22px 0 10px; letter-spacing: 0; line-height: 1.3; }
+/* Marca de título: un detalle chico del color de la marca. */
+.hoja h2::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--marca-fondo, var(--acento)); flex: none; }
 .hoja .tenue { color: #6b7a72; }
-.hoja-encabezado { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--acento); }
+.hoja-encabezado { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--marca-fondo, var(--acento)); }
 .hoja-marca { display: flex; align-items: center; gap: 14px; }
 .hoja-logo { max-height: 64px; max-width: 150px; object-fit: contain; }
 .hoja-instructora { font-weight: 700; font-size: 15px; }
 .hoja-titulo { text-align: right; }
-.hoja-etiqueta { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; color: var(--acento); font-weight: 700; }
+.hoja-etiqueta { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; color: var(--marca, var(--acento)); font-weight: 700; }
 .hoja-alumno { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0; }
 .hoja .tabla-scroll { overflow: hidden; box-shadow: none; border: 1px solid #dde5e0; border-radius: 8px; }
 .hoja .tabla { font-size: 13px; white-space: normal; }
-.hoja .tabla th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 12px; background: #fafcfb; border-bottom-color: #dde5e0; }
-.hoja .tabla td { padding: 7px 12px; border-bottom-color: #eef2f0; }
+.hoja .tabla th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 12px; background: var(--marca-suave, #fafcfb); border-bottom-color: #dde5e0; color: #4b5651; font-weight: 700; }
+/* Letras de la tabla con un poco más de fuerza (se leen bien también sobre el logo de fondo). */
+.hoja .tabla td { padding: 7px 12px; border-bottom-color: #eef2f0; color: #141a17; font-weight: 500; }
+.hoja .tabla td.num { font-weight: 600; font-variant-numeric: tabular-nums; }
 .hoja-graficos { display: flex; flex-direction: column; gap: 12px; }
 .hoja .grafico { box-shadow: none; border: 1px solid #dde5e0; border-radius: 8px; padding: 10px 6px 4px; }
 .hoja .grafico figcaption { font-size: 13px; letter-spacing: 0; margin: 0 0 6px 8px; }
-.hoja-nota p { white-space: pre-wrap; margin: 0; padding: 12px 14px; background: #f3f8f5; border-radius: 6px; line-height: 1.5; }
-.hoja-pie { margin-top: 24px; padding-top: 10px; border-top: 1px solid #dde5e0; font-size: 11px; color: #6b7a72; }
+.hoja-nota p { white-space: pre-wrap; margin: 0; padding: 12px 14px; background: var(--marca-suave, #f3f8f5); border-left: 3px solid var(--marca-fondo, var(--acento)); border-radius: 6px; line-height: 1.5; }
+.hoja-pie { display: flex; justify-content: space-between; gap: 16px; margin-top: 24px; padding-top: 10px; border-top: 1px solid #dde5e0; font-size: 11px; color: #6b7a72; }
+.hoja-pie-propio { color: var(--marca, inherit); font-weight: 600; }
 
 .destacados { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
-.destacado { border: 1px solid #dde5e0; border-radius: 8px; padding: 10px 12px; }
+.destacado { border: 1px solid #dde5e0; border-top: 3px solid var(--marca-fondo, #dde5e0); border-radius: 8px; padding: 10px 12px; }
 .destacado-nombre { font-size: 12px; color: #6b7a72; }
 .destacado-valor { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0; font-variant-numeric: tabular-nums; }
 .destacado-unidad { font-size: 13px; font-weight: 500; color: #6b7a72; }
@@ -381,8 +393,17 @@ button.whatsapp:hover { background: #1ebe5b; }
 /* ---------- Responsivo ---------- */
 
 /* Ventana mediana: la barra lateral queda solo con íconos. */
+/* Menú achicado a mano (botón "Achicar menú"): igual que el automático de ventanas angostas. */
+.app.barra-compacta { --ancho-barra: 4.5rem; }
+.barra-compacta .barra { padding: 1.5rem 0.75rem; }
+.barra-compacta .marca { justify-content: center; margin: 0 0 1.5rem; }
+.barra-compacta :is(.marca-texto, .barra nav a span, .achicar-barra span, .firma) { display: none; }
+.barra-compacta .barra nav a, .barra-compacta .achicar-barra { justify-content: center; padding: 0.75rem; }
+.barra-compacta .barra nav a svg { width: 1.5rem; height: 1.5rem; }
+
 @media (max-width: 1100px) {
   :root { --ancho-barra: 4.5rem; --margen: 2rem; }
+  .achicar-barra { display: none; }
   .barra { padding: 1.5rem 0.75rem; }
   .marca { justify-content: center; margin: 0 0 1.5rem; }
   .marca-texto, .barra nav a span, .firma { display: none; }
@@ -454,6 +475,9 @@ button.whatsapp:hover { background: #1ebe5b; }
   .pantalla-reporte { display: block; }
   .vista-previa { overflow: visible; padding: 0; }
   .hoja { width: auto; min-height: 0; box-shadow: none; padding: 0; margin: 0; border-radius: 0; zoom: 1 !important; }
+  .hoja.con-agua { background-position: center 0; }
+  /* El pie va abajo de cada hoja (plantilla de printToPDF, piePdf.ts), no al final del texto. */
+  .hoja-pie { display: none; }
   .tabla tr, .grafico, .destacados, .hoja-nota { break-inside: avoid; }
   h2 { break-after: avoid; }
 }
@@ -509,3 +533,121 @@ button.peligro-texto { color: var(--peligro); }
 .opciones-turno { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; min-height: 2.75rem; align-items: center; }
 .ayuda-turnos { font-size: 0.9375rem; min-height: 2.75rem; display: flex; align-items: center; }
 .dato .turnos-alumno { margin-left: 0; }
+
+/* ---------- Estilo del Reporte de cada Instructora (HojaMarca.tsx) ---------- */
+/* Banda de color: franja con su color y el texto que mejor se lee encima. */
+.hoja[data-encabezado='banda'] .hoja-encabezado,
+.hoja[data-encabezado='oscuro'] .hoja-encabezado {
+  align-items: center; padding: 20px 24px; border-radius: 10px; border-bottom: 0;
+  background-size: cover; background-position: center;
+}
+.hoja[data-encabezado='banda'] .hoja-encabezado { background-color: var(--marca-fondo); color: var(--encabezado-texto, var(--marca-texto)); }
+.hoja[data-encabezado='oscuro'] .hoja-encabezado { background-color: var(--marca-oscuro); color: var(--encabezado-texto, var(--marca-oscuro-texto)); box-shadow: inset 0 -4px 0 var(--marca-fondo); padding-bottom: 24px; }
+.hoja[data-encabezado='banda'] .hoja-encabezado .tenue,
+.hoja[data-encabezado='oscuro'] .hoja-encabezado .tenue { color: inherit; opacity: 0.85; }
+.hoja[data-encabezado='banda'] .hoja-etiqueta { color: inherit; opacity: 0.9; }
+.hoja[data-encabezado='oscuro'] .hoja-etiqueta { color: var(--marca-sobre-oscuro); }
+.hoja-encabezado.con-foto { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+.hoja[data-encabezado='banda'] .hoja-logo, .hoja[data-encabezado='oscuro'] .hoja-logo { max-height: 72px; }
+
+/* Clásico: el nombre de la Instructora y del Alumno en el color de letras elegido. */
+.hoja[data-encabezado='clasico'] :is(.hoja-instructora, .hoja-alumno) { color: var(--encabezado-texto, inherit); }
+
+/* Logo tenue de fondo: una baldosa del alto de una página A4, repetida hacia abajo (HojaMarca.tsx).
+   Las tarjetas de la hoja son transparentes para que se vea detrás de los datos. */
+.hoja.con-agua { background-repeat: repeat-y; background-position: center 38px; }
+.hoja.con-agua :is(.tabla-scroll, .tabla, .grafico, .figura-medidas, .destacado) { background-color: transparent; }
+
+/* Tipografías de títulos. Los números de la tabla siempre van en la letra más legible. */
+.hoja[data-tipografia='deportiva'] :is(h2, .hoja-alumno, .hoja-instructora, .hoja-etiqueta, .destacado-valor) { font-family: 'Oswald', system-ui, sans-serif; }
+.hoja[data-tipografia='deportiva'] :is(h2, .hoja-alumno) { text-transform: uppercase; letter-spacing: 0.02em; font-weight: 600; }
+.hoja[data-tipografia='deportiva'] .hoja-alumno { font-size: 26px; }
+.hoja[data-tipografia='deportiva'] h2 { font-size: 16px; }
+.hoja[data-tipografia='clasica'] :is(h2, .hoja-alumno, .hoja-instructora) { font-family: 'Lora', Georgia, serif; }
+
+/* ---------- Configuración → Estilo del reporte ---------- */
+.estilo-grilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(460px, 0.8fr); gap: 2rem; align-items: start; }
+.estilo-opciones { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+.estilo-grupo { display: flex; flex-direction: column; gap: 0.5rem; }
+.nota-opcion { font-size: 0.875rem; }
+.check.deshabilitada { cursor: default; opacity: 0.6; }
+.muestras { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+button.muestra {
+  width: 2rem; height: 2rem; min-height: 0; padding: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+button.muestra:hover { filter: brightness(0.95); }
+button.muestra.elegida { box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--texto); }
+.muestra-libre {
+  display: inline-flex; align-items: center; gap: 0.375rem; height: 2rem; padding: 0 0.625rem 0 0.25rem;
+  border-radius: 999px; font-size: 0.875rem; font-weight: 600; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.muestra-libre.elegida { box-shadow: 0 0 0 2px var(--texto); }
+.muestra-libre input[type='color'] { width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.muestra-libre input[type='color']::-webkit-color-swatch-wrapper { padding: 0; }
+.muestra-libre input[type='color']::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.opciones-tarjeta { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.75rem; }
+.opcion-tarjeta {
+  display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem; border-radius: var(--radio-chico); cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); transition: box-shadow 120ms ease-out;
+}
+.opcion-tarjeta.elegida { box-shadow: inset 0 0 0 2px var(--acento); }
+.opcion-tarjeta input { position: absolute; opacity: 0; pointer-events: none; }
+.opcion-tarjeta:has(input:focus-visible) { box-shadow: 0 0 0 4px var(--acento-suave), inset 0 0 0 2px var(--acento); }
+.opcion-nombre { font-weight: 600; }
+.opcion-descripcion { font-size: 0.8125rem; color: var(--tenue); line-height: 1.3; }
+/* Dibujito de cada encabezado, con los colores elegidos. */
+.mini-encabezado { display: block; height: 2.25rem; border-radius: 6px; margin-bottom: 0.25rem; background: #fff; box-shadow: inset 0 0 0 1px #e3e3e8; position: relative; }
+.mini-encabezado.clasico { background: linear-gradient(#fff 0 calc(100% - 4px), var(--marca-fondo) 0); }
+.mini-encabezado.banda { background: var(--marca-fondo); box-shadow: none; }
+.mini-encabezado.oscuro { background: linear-gradient(var(--marca-oscuro) 0 calc(100% - 4px), var(--marca-fondo) 0); box-shadow: none; }
+.opciones-letra { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.opcion-letra {
+  padding: 0.375rem 1rem; border-radius: 999px; cursor: pointer; font-size: 1.0625rem; font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.opcion-letra input { position: absolute; opacity: 0; pointer-events: none; }
+.opcion-letra.elegida { background: var(--acento); color: #fff; box-shadow: none; }
+.opcion-letra:has(input:focus-visible) { box-shadow: 0 0 0 4px var(--acento-suave); }
+.opcion-letra.deportiva { font-family: 'Oswald', system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.03em; }
+.opcion-letra.clasica { font-family: 'Lora', Georgia, serif; }
+.estilo-vista { position: sticky; top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+/* Ajustada al ancho se baja con la rueda; con zoom se recorre también de costado. */
+.estilo-vista-marco { height: min(72vh, 700px); overflow: hidden auto; overscroll-behavior: contain; border-radius: 8px; background: #e9e9ee; padding: 12px; }
+.estilo-vista-marco.con-zoom { overflow: auto; overscroll-behavior: contain; }
+.vista-barra { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.zoom { display: inline-flex; align-items: center; gap: 0.25rem; }
+button.zoom-boton {
+  width: 2rem; height: 2rem; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.125rem; line-height: 1;
+  background: var(--superficie); color: var(--texto); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+button.zoom-boton:hover { background: #f2f2f5; }
+.zoom-valor { min-width: 3.25rem; text-align: center; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+button.zoom-ajustar {
+  min-height: 2rem; padding: 0 0.75rem; margin-left: 0.25rem; border-radius: 999px; font-size: 0.8125rem;
+  background: var(--superficie); color: var(--texto); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+button.zoom-ajustar:hover { background: #f2f2f5; }
+button.zoom-ajustar.elegido { background: var(--texto); color: #fff; box-shadow: none; }
+.estilo-vista-marco .hoja { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12); }
+@media (max-width: 1200px) {
+  .estilo-grilla { grid-template-columns: minmax(0, 1fr); }
+  .estilo-vista { position: static; }
+}
+button.chip-automatico {
+  min-height: 2rem; padding: 0 0.875rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600;
+  background: var(--superficie); color: var(--texto); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+button.chip-automatico:hover { background: #f2f2f5; }
+button.chip-automatico.elegida { background: var(--texto); color: #fff; box-shadow: none; }
+.aviso-opcion { font-size: 0.875rem; color: #9a5600; background: #fff0d9; padding: 0.375rem 0.625rem; border-radius: var(--radio-chico); align-self: flex-start; }
+
+/* ---------- Configuración en pestañas ---------- */
+.pestanas { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: -0.25rem 0 1.5rem; padding: 0.25rem; border-radius: 999px; background: rgba(0, 0, 0, 0.05); width: fit-content; max-width: 100%; }
+.pestana { padding: 0.5rem 1rem; border-radius: 999px; color: var(--texto); font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.pestana:hover { text-decoration: none; background: rgba(0, 0, 0, 0.05); }
+.pestana.activa { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.pestana-contenido { animation: aparecer 160ms ease-out; }
+.seccion-angosta { max-width: 880px; }
+@media (prefers-reduced-motion: reduce) { .pestana-contenido { animation: none; } }
+

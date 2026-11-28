@@ -2,6 +2,16 @@
 // Al publicar una versión nueva (npm run release), agregá su entrada arriba de todo.
 export const NOVEDADES: { version: string; cambios: string[] }[] = [
   {
+    version: '0.1.5',
+    cambios: [
+      'Pendientes en dos cuadros: a quién le toca control y quiénes tienen control en los próximos 5 días.',
+      'Turnos: creá tus horarios ("7 am", "16 hs"), tildá qué alumnos vienen y mirá la lista por turno.',
+      'Estilo del reporte: tus colores, encabezado, foto, logo de fondo, letra de los títulos y pie propio, con vista previa y zoom.',
+      'El PDF lleva el pie con el número de página en cada hoja, y las tablas se leen con más fuerza.',
+      'Configuración ordenada en pestañas, y el menú lateral se puede achicar a solo íconos.'
+    ]
+  },
+  {
     version: '0.1.4',
     cambios: [
       'Configuración → Acerca de muestra el ícono nuevo con la marca de TADevStudio.'

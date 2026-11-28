@@ -5,7 +5,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { CANALES } from '@shared/api'
-import { formatearFecha } from '@shared/formato'
+import { colorLegible } from '@shared/estiloReporte'
+import { formatearFecha, hoyLocal } from '@shared/formato'
+import { MARGEN_INFERIOR_PDF, MARGEN_PDF, plantillaPieDePagina } from '@shared/piePdf'
 import type { CampoReporte } from '@shared/tipos'
 import { mensajeDeReporte, telefonoParaWhatsApp } from '@shared/whatsapp'
 import { carpetaDeReportesPorDefecto } from './carpetas'
@@ -66,7 +68,16 @@ export function registrarReportes(repo: Repositorio): void {
         }
       }
 
-      const pdf = await e.sender.printToPDF({ pageSize: 'A4', printBackground: true, margins: { top: 0.4, bottom: 0.4, left: 0.4, right: 0.4 } })
+      // Pie en cada hoja (texto propio + "Generado el … · Página X de Y"); en la hoja va oculto al imprimir.
+      const { estiloReporte } = repo.configuracion.obtener()
+      const pdf = await e.sender.printToPDF({
+        pageSize: 'A4',
+        printBackground: true,
+        margins: { top: MARGEN_PDF, bottom: MARGEN_INFERIOR_PDF, left: MARGEN_PDF, right: MARGEN_PDF },
+        displayHeaderFooter: true,
+        headerTemplate: '<span></span>',
+        footerTemplate: plantillaPieDePagina({ pie: estiloReporte.pie, color: colorLegible(estiloReporte.color), fecha: formatearFecha(hoyLocal()) })
+      })
       await mkdir(dirname(ruta), { recursive: true })
       await writeFile(ruta, pdf)
       const reporte = repo.reportes.guardar({

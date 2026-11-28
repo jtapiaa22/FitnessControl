@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { NavLink, Route, Routes } from 'react-router-dom'
 import icono from './assets/icono.png'
 import AvisoActualizacion from './components/AvisoActualizacion'
@@ -34,9 +35,27 @@ const IconoConfiguracion = () => (
   </svg>
 )
 
+// Barra lateral achicada a solo íconos (elección de la Instructora, se recuerda).
+const CLAVE_BARRA = 'fitness-control:barra-compacta'
+
+const IconoBarra = ({ compacta }: { compacta: boolean }) => (
+  <svg viewBox="0 0 24 24" {...trazo} aria-hidden>
+    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+    <path d="M9 4v16" />
+    <path d={compacta ? 'M13 10l2 2-2 2' : 'M16 10l-2 2 2 2'} />
+  </svg>
+)
+
 export default function App() {
+  const [compacta, setCompacta] = useState(() => localStorage.getItem(CLAVE_BARRA) === '1')
+  const alternarBarra = () =>
+    setCompacta((c) => {
+      localStorage.setItem(CLAVE_BARRA, c ? '0' : '1')
+      return !c
+    })
+
   return (
-    <div className="app">
+    <div className={`app${compacta ? ' barra-compacta' : ''}`}>
       <aside className="barra">
         <div className="marca">
           <img src={icono} alt="" className="marca-icono" />
@@ -56,6 +75,16 @@ export default function App() {
             <span>Configuración</span>
           </NavLink>
         </nav>
+        <button
+          type="button"
+          className="achicar-barra"
+          onClick={alternarBarra}
+          aria-pressed={compacta}
+          title={compacta ? 'Mostrar el menú con nombres' : 'Achicar el menú (solo íconos)'}
+        >
+          <IconoBarra compacta={compacta} />
+          <span>Achicar menú</span>
+        </button>
         <div className="firma" title={`FitnessControl ${__VERSION__}`}>
           Desarrollado por <strong>TADevStudio</strong>
         </div>
@@ -73,6 +102,7 @@ export default function App() {
           <Route path="/alumnos/:id/controles/nuevo" element={<ControlForm />} />
           <Route path="/alumnos/:id/controles/:controlId" element={<ControlForm />} />
           <Route path="/configuracion" element={<Configuracion />} />
+          <Route path="/configuracion/:seccion" element={<Configuracion />} />
         </Routes>
       </main>
     </div>

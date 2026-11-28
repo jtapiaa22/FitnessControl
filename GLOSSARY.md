@@ -74,6 +74,9 @@ _Avoid_: Valoración, mejora, retroceso, progreso
 PDF detallado, con gráficos, que la Instructora le entrega al Alumno con una Comparación. Ella elige qué datos incluir (cada Reporte nuevo arranca con la selección que ella guardó con "Guardar selección"; si no guardó ninguna, con todo menos los Datos privados) y puede agregar un texto propio. Queda en el historial del Alumno: hay uno solo por cada par de Controles, y generarlo de nuevo lo reemplaza.
 _Avoid_: Ficha, informe, planilla
 
+**Estilo del reporte**:
+Cómo se ve el PDF de cada Instructora: color de marca y color oscuro, encabezado (clásico, banda de color u oscuro, con foto opcional), logo tenue de fondo, letra de los títulos y pie propio. Se elige en Configuración. Los datos siempre van sobre blanco; los colores se corrigen solos si no tienen contraste.
+
 **Nota del reporte**:
 Texto libre que la Instructora escribe paral Alumno en un Reporte. Queda guardado con el Control.
 _Avoid_: Comentario, observación

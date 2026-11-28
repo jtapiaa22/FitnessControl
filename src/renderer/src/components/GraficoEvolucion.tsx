@@ -21,6 +21,8 @@ interface Props {
   /** Tamaño fijo en px (para el PDF). Sin ancho, el gráfico ocupa el contenedor. */
   ancho?: number
   alto?: number
+  /** Colores de las series (en el Reporte, la primera es el color de marca). */
+  colores?: readonly string[]
 }
 
 const TINTA = '#52514e'
@@ -28,7 +30,7 @@ const GRILLA = '#e1e0d9'
 const EJE = '#c3c2b7'
 
 /** Evolución de una o más series de la misma unidad (nunca dos ejes Y). */
-export default function GraficoEvolucion({ titulo, unidad, decimales = 1, datos, series, marcar = [], ancho, alto = 320 }: Props) {
+export default function GraficoEvolucion({ titulo, unidad, decimales = 1, datos, series, marcar = [], ancho, alto = 320, colores = SERIES }: Props) {
   // En pantalla, texto más grande; en el PDF (ancho fijo), tamaño de impresión.
   const texto = ancho ? 12 : 14
   const conDatos = series.filter((s) => datos.some((d) => typeof d[s.clave] === 'number'))
@@ -70,7 +72,7 @@ export default function GraficoEvolucion({ titulo, unidad, decimales = 1, datos,
           />
           {conDatos.length > 1 && <Legend iconType="plainline" wrapperStyle={{ fontSize: texto }} formatter={(v) => <span style={{ color: TINTA }}>{v}</span>} />}
           {conDatos.map((s) => {
-            const color = SERIES[series.indexOf(s)] ?? SERIES[0]
+            const color = colores[series.indexOf(s)] ?? colores[0] ?? SERIES[0]
             const ultimo = ultimoIndice(s.clave)
             return (
               <Line

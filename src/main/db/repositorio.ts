@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type Database from 'better-sqlite3'
 import { CAMPOS_REPORTE } from '@shared/tipos'
 import { ordenarTurnos, validarNombreTurno } from '@shared/turnos'
+import { leerEstilo } from '@shared/estiloReporte'
 import type { Alumno, AlumnoConResumen, AlumnoNuevo, Configuracion, ReporteGuardado, CampoReporte, Control, ControlNuevo, Turno } from '@shared/tipos'
 
 type Fila = Record<string, unknown>
@@ -209,19 +210,20 @@ export function crearRepositorio(db: Database.Database) {
           ultimoBackup: v('ultimoBackup'),
           errorBackup: v('errorBackup'),
           datosPrivados: leerCampos(v('datosPrivados')),
-          seleccionReporte: v('seleccionReporte') === null ? null : leerCampos(v('seleccionReporte'))
+          seleccionReporte: v('seleccionReporte') === null ? null : leerCampos(v('seleccionReporte')),
+          estiloReporte: leerEstilo(v('estiloReporte'))
         }
       },
       guardar(cambios: Partial<Configuracion>): Configuracion {
         const stmt = db.prepare(
           'INSERT INTO configuracion (clave, valor, actualizado_en) VALUES (?, ?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor, actualizado_en = excluded.actualizado_en'
         )
-        const permitidas: (keyof Configuracion)[] = ['nombreInstructora', 'contacto', 'logo', 'carpetaBackup', 'ultimoBackup', 'errorBackup', 'datosPrivados', 'seleccionReporte']
+        const permitidas: (keyof Configuracion)[] = ['nombreInstructora', 'contacto', 'logo', 'carpetaBackup', 'ultimoBackup', 'errorBackup', 'datosPrivados', 'seleccionReporte', 'estiloReporte']
         db.transaction(() => {
           for (const clave of permitidas) {
             if (!(clave in cambios)) continue
             const valor = cambios[clave]
-            stmt.run(clave, Array.isArray(valor) ? JSON.stringify(valor) : (valor ?? null), ahora())
+            stmt.run(clave, valor !== null && typeof valor === 'object' ? JSON.stringify(valor) : (valor ?? null), ahora())
           }
         })()
         return this.obtener()

@@ -9,7 +9,9 @@ import AccionesReporte from '../components/AccionesReporte'
 import FiguraMedidas from '../components/FiguraMedidas'
 import { mensajeDeError } from '../errores'
 import { useInterfaz } from '../interfaz'
-import GraficoEvolucion, { type Serie } from '../components/GraficoEvolucion'
+import GraficoEvolucion, { SERIES, type Serie } from '../components/GraficoEvolucion'
+import { EncabezadoHoja, PieHoja, atributosDeHoja, useLogoDeFondo } from '../components/HojaMarca'
+import { ESTILO_ORIGINAL, paletaDeSeries } from '@shared/estiloReporte'
 import TablaComparacion from '../components/TablaComparacion'
 
 /** Medidas con cinta: si se eligió alguna, el Reporte muestra las siluetas. */
@@ -42,6 +44,8 @@ export default function Reporte() {
   const [previo, setPrevio] = useState<ReporteGuardado | null>(null)
   const [generando, setGenerando] = useState(false)
   const { avisar } = useInterfaz()
+  // Logo tenue de fondo (si lo eligió): un hook, así que va antes de cualquier return.
+  const agua = useLogoDeFondo(config?.estiloReporte ?? ESTILO_ORIGINAL, config?.logo ?? null)
   // La vista previa se achica para entrar en la ventana; el PDF siempre sale en tamaño real.
   const contenedor = useRef<HTMLDivElement>(null)
   const [escala, setEscala] = useState(1)
@@ -127,6 +131,10 @@ export default function Reporte() {
     })
 
   const predeterminada = config.seleccionReporte ?? camposPorDefecto(config.datosPrivados)
+  // Estilo de la hoja que eligió la Instructora (colores, encabezado, tipografía, pie).
+  const estilo = config.estiloReporte
+  const atributos = atributosDeHoja(estilo)
+  const colores = paletaDeSeries(estilo.color, SERIES)
   const esLaGuardada = predeterminada.length === campos.length && predeterminada.every((c) => campos.includes(c))
 
   async function guardarSeleccion() {
@@ -186,7 +194,7 @@ export default function Reporte() {
         <h1>Reporte</h1>
         {!config.nombreInstructora && (
           <p className="nota-config">
-            Todavía no cargaste tu nombre ni tu logo. <Link to="/configuracion">Configurar</Link>
+            Todavía no cargaste tu nombre ni tu logo. <Link to="/configuracion/datos">Configurar</Link>
           </p>
         )}
         <div className="grupos">
@@ -244,23 +252,15 @@ export default function Reporte() {
       </aside>
 
       <div className="vista-previa" ref={contenedor}>
-      <article className="hoja" style={{ zoom: escala }}>
-        <header className="hoja-encabezado">
-          <div className="hoja-marca">
-            {config.logo && <img src={config.logo} alt="" className="hoja-logo" />}
-            <div>
-              <div className="hoja-instructora">{config.nombreInstructora ?? ''}</div>
-              {config.contacto && <div className="tenue">{config.contacto}</div>}
-            </div>
-          </div>
-          <div className="hoja-titulo">
-            <div className="hoja-etiqueta">Reporte de progreso</div>
-            <div className="hoja-alumno">{alumno.nombre}</div>
-            <div className="tenue">
-              Control {indiceBase + 1} ({formatearFecha(base.fecha)}) → Control {indiceActual + 1} ({formatearFecha(actual.fecha)})
-            </div>
-          </div>
-        </header>
+      <article className={`hoja${agua ? ' con-agua' : ''}`} {...atributos} style={{ ...atributos.style, ...agua, zoom: escala }}>
+        <EncabezadoHoja
+          estilo={estilo}
+          logo={config.logo}
+          nombre={config.nombreInstructora}
+          contacto={config.contacto}
+          alumno={alumno.nombre}
+          detalle={`Control ${indiceBase + 1} (${formatearFecha(base.fecha)}) → Control ${indiceActual + 1} (${formatearFecha(actual.fecha)})`}
+        />
 
         <Destacados filas={filas} campos={campos} />
 
@@ -287,13 +287,13 @@ export default function Reporte() {
         {(campos.includes('peso') || seriesComposicion.length > 0 || seriesMedidas.length > 0) && <h2>Evolución</h2>}
         <div className="hoja-graficos">
           {campos.includes('peso') && (
-            <GraficoEvolucion titulo="Peso" unidad="kg" decimales={2} datos={datos} series={[{ clave: 'peso', nombre: 'Peso' }]} marcar={marcar} ancho={ANCHO_GRAFICO} alto={200} />
+            <GraficoEvolucion titulo="Peso" unidad="kg" decimales={2} datos={datos} series={[{ clave: 'peso', nombre: 'Peso' }]} marcar={marcar} ancho={ANCHO_GRAFICO} colores={colores} alto={200} />
           )}
           {seriesComposicion.length > 0 && (
-            <GraficoEvolucion titulo="Masa grasa y músculo" unidad="kg" decimales={2} datos={datos} series={seriesComposicion} marcar={marcar} ancho={ANCHO_GRAFICO} alto={210} />
+            <GraficoEvolucion titulo="Masa grasa y músculo" unidad="kg" decimales={2} datos={datos} series={seriesComposicion} marcar={marcar} ancho={ANCHO_GRAFICO} colores={colores} alto={210} />
           )}
           {seriesMedidas.length > 0 && (
-            <GraficoEvolucion titulo="Medidas" unidad="cm" datos={datos} series={seriesMedidas} marcar={marcar} ancho={ANCHO_GRAFICO} alto={210} />
+            <GraficoEvolucion titulo="Medidas" unidad="cm" datos={datos} series={seriesMedidas} marcar={marcar} ancho={ANCHO_GRAFICO} colores={colores} alto={210} />
           )}
         </div>
 
@@ -304,7 +304,7 @@ export default function Reporte() {
           </section>
         )}
 
-        <footer className="hoja-pie">Generado el {formatearFecha(hoyLocal())}</footer>
+        <PieHoja estilo={estilo} fecha={formatearFecha(hoyLocal())} />
       </article>
       </div>
     </div>
