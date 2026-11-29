@@ -6,6 +6,7 @@ import AcercaDe from '../components/AcercaDe'
 import CopiasDeSeguridad from '../components/CopiasDeSeguridad'
 import EstiloDelReporte from '../components/EstiloDelReporte'
 import { mensajeDeError } from '../errores'
+import { logoConFondoClaro, logoSinFondo } from '../fondoDelLogo'
 import { useCambiosSinGuardar, useInterfaz } from '../interfaz'
 
 const TAMANO_MAXIMO_LOGO = 1_500_000
@@ -59,7 +60,34 @@ function TusDatos() {
   const [logo, setLogo] = useState<string | null>(null)
   const [guardado, setGuardado] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Fondo blanco pegado al logo: se detecta solo y se ofrece quitarlo (con "Deshacer").
+  const [fondoClaro, setFondoClaro] = useState(false)
+  const [logoAnterior, setLogoAnterior] = useState<string | null>(null)
+  const [quitando, setQuitando] = useState(false)
   const { avisar } = useInterfaz()
+
+  useEffect(() => {
+    let vigente = true
+    if (!logo) setFondoClaro(false)
+    else void logoConFondoClaro(logo).then((s) => vigente && setFondoClaro(s))
+    return () => {
+      vigente = false
+    }
+  }, [logo])
+
+  async function quitarFondo() {
+    if (!logo) return
+    setQuitando(true)
+    try {
+      const nuevo = await logoSinFondo(logo)
+      setLogoAnterior(logo)
+      setLogo(nuevo)
+    } catch {
+      setError('No se pudo quitar el fondo de esta imagen.')
+    } finally {
+      setQuitando(false)
+    }
+  }
 
   const firma = JSON.stringify([nombre.trim(), contacto.trim(), logo])
   useCambiosSinGuardar(guardado !== null && firma !== guardado)
@@ -80,7 +108,10 @@ function TusDatos() {
     if (!['image/png', 'image/jpeg'].includes(archivo.type)) return setError('El logo tiene que ser PNG o JPG.')
     if (archivo.size > TAMANO_MAXIMO_LOGO) return setError('El logo es muy pesado (máximo 1,5 MB).')
     const lector = new FileReader()
-    lector.onload = () => setLogo(String(lector.result))
+    lector.onload = () => {
+      setLogoAnterior(null)
+      setLogo(String(lector.result))
+    }
     lector.readAsDataURL(archivo)
   }
 
@@ -90,6 +121,7 @@ function TusDatos() {
       await window.api.configuracion.guardar({ nombreInstructora: nombre.trim() || null, contacto: contacto.trim() || null, logo })
       setGuardado(firma)
       setError(null)
+      setLogoAnterior(null)
       avisar('Configuración guardada')
     } catch (err) {
       setError(mensajeDeError(err))
@@ -117,7 +149,19 @@ function TusDatos() {
       <fieldset>
         <legend>Logo</legend>
         <div className="logo-config">
-          {logo ? <img src={logo} alt="Logo" className="logo-vista" /> : <span className="tenue">Sin logo</span>}
+          {logo ? (
+            // Sobre fondo claro y oscuro: así se nota enseguida si el logo trae un fondo pegado.
+            <div className="logo-fondos" title="Así se ve tu logo sobre fondo claro y oscuro">
+              <span className="logo-fondo claro">
+                <img src={logo} alt="Logo" className="logo-vista" />
+              </span>
+              <span className="logo-fondo oscuro">
+                <img src={logo} alt="" className="logo-vista" />
+              </span>
+            </div>
+          ) : (
+            <span className="tenue">Sin logo</span>
+          )}
           <div className="acciones">
             <label className="boton secundario">
               Elegir imagen…
@@ -130,6 +174,29 @@ function TusDatos() {
             )}
           </div>
         </div>
+        {logo && fondoClaro && (
+          <div className="aviso-logo">
+            <span>Tu logo tiene un fondo blanco: en un encabezado oscuro o de color se va a ver un cuadrado blanco.</span>
+            <button type="button" className="chico" onClick={quitarFondo} disabled={quitando}>
+              {quitando ? 'Quitando…' : 'Quitar fondo blanco'}
+            </button>
+          </div>
+        )}
+        {logo && logoAnterior && !fondoClaro && (
+          <div className="aviso-logo listo">
+            <span>Listo, el fondo quedó transparente. Tocá Guardar para usarlo.</span>
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => {
+                setLogo(logoAnterior)
+                setLogoAnterior(null)
+              }}
+            >
+              Deshacer
+            </button>
+          </div>
+        )}
       </fieldset>
       {error && <p className="error">{error}</p>}
       <div className="acciones">

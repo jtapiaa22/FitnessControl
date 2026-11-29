@@ -2,6 +2,13 @@
 // Al publicar una versión nueva (npm run release), agregá su entrada arriba de todo.
 export const NOVEDADES: { version: string; cambios: string[] }[] = [
   {
+    version: '0.1.6',
+    cambios: [
+      'Tus datos: el logo se ve sobre fondo claro y oscuro, para notar si trae un fondo pegado.',
+      'Si tu logo tiene fondo blanco, la app te ofrece quitarlo con un toque (y deshacerlo si no te gusta).'
+    ]
+  },
+  {
     version: '0.1.5',
     cambios: [
       'Pendientes en dos cuadros: a quién le toca control y quiénes tienen control en los próximos 5 días.',
